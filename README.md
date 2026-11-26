@@ -1,4 +1,4 @@
-# The Madness
+# Before the End
 
 The Madness (Безумие) is a work-in-progress 2D top-down psychological horror game built in Godot. You play as Joshua, a former detective drawn back into an investigation after a late-night call from his old boss.
 
