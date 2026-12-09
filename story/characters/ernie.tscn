@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/characters/ernie_frames.tres" id="1"]
+[ext_resource type="Texture2D" path="res://assets/lighting/lantern_light.png" id="2"]
+
+[node name="Ernie" type="AnimatedSprite2D"]
+texture_filter = 1
+sprite_frames = ExtResource("1")
+animation = &"idle_down"
+autoplay = "idle_down"
+
+[node name="Ember" type="PointLight2D" parent="."]
+position = Vector2(7, -12)
+color = Color(1, 0.54, 0.27, 1)
+energy = 0.37
+texture = ExtResource("2")
+texture_scale = 0.15

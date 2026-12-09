@@ -1,0 +1,26 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="SpriteFrames" path="res://characters/helen/frames.tres" id="1"]
+
+[ext_resource type="Script" path="res://characters/story_npc.gd" id="2"]
+[ext_resource type="Texture2D" path="res://characters/helen/portrait.png" id="3"]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(29, 16)
+
+[node name="Helen" type="CharacterBody2D"]
+script = ExtResource("2")
+move_speed = 30.0
+can_talk = true
+speaker_name = "Хелен"
+portrait = ExtResource("3")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -52)
+sprite_frames = ExtResource("1")
+animation = &"idle_down"
+autoplay = "idle_down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("shape")

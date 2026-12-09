@@ -1,0 +1,30 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="SpriteFrames" path="res://characters/marina/frames.tres" id="1"]
+
+[ext_resource type="Script" path="res://characters/story_npc.gd" id="2"]
+[ext_resource type="Texture2D" path="res://characters/marina/portrait.png" id="3"]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(30, 15)
+
+[node name="Marina" type="CharacterBody2D"]
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("2")
+move_speed = 35.0
+movement_animation = "float"
+can_talk = true
+speaker_name = "Марина"
+portrait = ExtResource("3")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -52)
+sprite_frames = ExtResource("1")
+animation = &"idle_down"
+autoplay = "idle_down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("shape")
+disabled = true

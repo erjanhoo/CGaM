@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[node name="DialogueLine" type="VBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Speaker" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.91, 0.96, 1)
+theme_override_font_sizes/font_size = 22
+
+[node name="Body" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_constants/line_spacing = 4
+autowrap_mode = 3

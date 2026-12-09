@@ -1,0 +1,151 @@
+extends AnimatedSprite2D
+
+const GLOW := preload("res://assets/lighting/lantern_light.png")
+const MUD_STEP := preload("res://assets/audio/gully_mud_step.wav")
+const DETECTION := preload("res://assets/audio/gully_detection.wav")
+const HALF_CONE_DOT := 0.819152
+const SIGHT_DISTANCE := 216.0
+const DARK_SIGHT_DISTANCE := 72.0
+const EXPOSURE_SECONDS := 0.5
+const LOOK_SECONDS := 2.0
+const BASE_ENERGY := 1.02
+
+@export_flags_2d_physics var obstacle_mask := 2
+@export var patrol_speed := 87.0
+
+var facing := Vector2.RIGHT
+var look_direction := Vector2.RIGHT
+var exposure := 0.0
+var lantern: PointLight2D
+var route := PackedVector2Array()
+var next_waypoint := 0
+var looping := true
+var active := false
+var look_time := 0.0
+var footsteps := AudioStreamPlayer2D.new()
+var alert := AudioStreamPlayer.new()
+
+
+func _ready() -> void:
+	lantern = PointLight2D.new()
+	lantern.texture = GLOW
+	lantern.color = Color("#f24845")
+	lantern.texture_scale = 1.88
+	lantern.energy = BASE_ENERGY
+	add_child(lantern)
+	footsteps.stream = MUD_STEP
+	footsteps.bus = &"World"
+	footsteps.max_distance = 380.0
+	footsteps.attenuation = 1.35
+	footsteps.volume_db = -12.0
+	add_child(footsteps)
+	alert.stream = DETECTION
+	alert.bus = &"SFX"
+	alert.volume_db = -18.0
+	add_child(alert)
+	frame_changed.connect(_step_on_frame)
+	_play_pose(false)
+
+
+func begin_patrol(points: PackedVector2Array, start_index := 0, initial_direction := Vector2.RIGHT,
+		loop_route := true) -> void:
+	if points.size() < 2:
+		stop_patrol()
+		return
+
+	route = points
+	looping = loop_route
+	var index := clampi(start_index, 0, route.size() - 1)
+	global_position = route[index]
+	next_waypoint = (index + 1) % route.size()
+	facing = initial_direction.normalized()
+	look_direction = facing
+	look_time = 0.0
+	active = true
+	reset_detection()
+	show()
+	_play_pose(false)
+
+
+func stop_patrol() -> void:
+	active = false
+	reset_detection()
+	_play_pose(false)
+
+
+func advance(delta: float) -> void:
+	if not active:
+		return
+
+	if look_time > 0.0:
+		look_time = maxf(0.0, look_time - delta)
+		var arc := sin((LOOK_SECONDS - look_time) / LOOK_SECONDS * TAU)
+		look_direction = facing.rotated(arc * PI * 0.25)
+		_play_pose(false)
+		return
+
+	var destination := route[next_waypoint]
+	var offset := destination - global_position
+	if not offset.is_zero_approx():
+		facing = offset.normalized()
+		look_direction = facing
+	global_position = global_position.move_toward(destination, patrol_speed * delta)
+	if global_position.distance_squared_to(destination) < 1.0:
+		if not looping and next_waypoint == route.size() - 1:
+			stop_patrol()
+			return
+		next_waypoint = (next_waypoint + 1) % route.size()
+		look_time = LOOK_SECONDS
+	_play_pose(look_time == 0.0)
+
+
+func observe(target_position: Vector2, flashlight_on: bool, delta: float) -> bool:
+	if not is_visible_in_tree() or not active or not _has_line_of_sight(target_position, flashlight_on):
+		reset_detection()
+		return false
+
+	if exposure == 0.0:
+		alert.play()
+	exposure = minf(EXPOSURE_SECONDS, exposure + delta)
+	lantern.energy = BASE_ENERGY + 1.65 * (exposure / EXPOSURE_SECONDS)
+	return exposure >= EXPOSURE_SECONDS
+
+
+func reset_detection() -> void:
+	exposure = 0.0
+	if alert.playing:
+		alert.stop()
+	if is_instance_valid(lantern):
+		lantern.energy = BASE_ENERGY
+
+
+func _has_line_of_sight(target_position: Vector2, flashlight_on: bool) -> bool:
+	# The sprite is centered on its torso; use its feet for terrain cover.
+	var ground_position := global_position + Vector2(0, 30.0 * global_transform.get_scale().y)
+	var difference := target_position - ground_position
+	var reach := SIGHT_DISTANCE if flashlight_on else DARK_SIGHT_DISTANCE
+	if difference.length_squared() > reach * reach or difference.normalized().dot(look_direction) < HALF_CONE_DOT:
+		return false
+
+	var ray := PhysicsRayQueryParameters2D.create(ground_position, target_position, obstacle_mask)
+	return get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+func _play_pose(moving: bool) -> void:
+	var direction := facing if moving else look_direction
+	var side: String
+	if absf(direction.x) > absf(direction.y):
+		side = "right" if direction.x > 0.0 else "left"
+	else:
+		side = "down" if direction.y > 0.0 else "up"
+	var clip := StringName(("walk_" if moving else "idle_") + side)
+	if animation != clip or not is_playing():
+		play(clip)
+	if is_instance_valid(lantern):
+		lantern.position = Vector2(-22.0 if side == "left" else 22.0, 17.0)
+
+
+func _step_on_frame() -> void:
+	if is_visible_in_tree() and String(animation).begins_with("walk_") and frame in [1, 3]:
+		footsteps.pitch_scale = 0.92 if frame == 1 else 1.07
+		footsteps.play()

@@ -1,0 +1,4 @@
+Dialogue blip by Sectiy
+Source: https://www.youtube.com/watch?v=4a1eb0dTpJs around 00:41.244.
+Prepared for Godot with a short trim and a +12 dB gain adjustment.
+The video description does not specify an asset license.

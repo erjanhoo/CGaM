@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://story/prologue_manager.gd" id="1"]
+[ext_resource type="PackedScene" path="res://story/dialogue_ui.tscn" id="2"]
+[ext_resource type="AudioStream" path="res://assets/audio/door_close_placeholder.wav" id="3"]
+
+[ext_resource type="FontFile" path="res://assets/fonts/LanaPixel.ttf" id="4"]
+
+[ext_resource type="Script" path="res://story/hold_to_skip.gd" id="5"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_hint"]
+content_margin_left = 16.0
+content_margin_top = 7.0
+content_margin_right = 16.0
+content_margin_bottom = 7.0
+bg_color = Color(0.045, 0.048, 0.06, 0.93)
+border_width_left = 2
+border_color = Color(0.54, 0.49, 0.39, 1)
+
+[node name="Prologue" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1")
+
+[node name="Blackout" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="TimeCard" type="Label" parent="."]
+modulate = Color(1, 1, 1, 0)
+anchor_right = 1.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -24.0
+offset_bottom = 24.0
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 33
+text = "2 года спустя"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DialogueUI" parent="." instance=ExtResource("2")]
+
+[node name="SkipPrologue" type="Button" parent="."]
+visible = false
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -202.0
+offset_top = -64.0
+offset_right = -22.0
+offset_bottom = -22.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_default_cursor_shape = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.74, 0.68, 0.6, 1)
+theme_override_colors/font_hover_color = Color(0.96, 0.89, 0.79, 1)
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBox_hint")
+text = "Пропустить"
+script = ExtResource("5")
+
+[node name="DoorClose" type="AudioStreamPlayer" parent="."]
+bus = &"SFX"
+stream = ExtResource("3")
+volume_db = -2.0

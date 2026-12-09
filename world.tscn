@@ -4,6 +4,8 @@
 [ext_resource type="Script" uid="uid://bi3vgusolj4t1" path="res://world.gd" id="1_tlwt5"]
 [ext_resource type="Texture2D" uid="uid://c6p3gcw583sey" path="res://hospital_floor.png" id="2_fj7yv"]
 [ext_resource type="Script" uid="uid://c66sa3mbjly06" path="res://joshua_room.gd" id="4_aqk2v"]
+[ext_resource type="PackedScene" path="res://story/phone_interactable.tscn" id="5_phone"]
+[ext_resource type="PackedScene" path="res://story/prologue_manager.tscn" id="6_prologue"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tlwt5"]
 texture = ExtResource("2_fj7yv")
@@ -27,3 +29,24 @@ tile_set = SubResource("TileSet_f3sb7")
 
 [node name="JoshuaRoom" type="Node2D" parent="." unique_id=114985492]
 script = ExtResource("4_aqk2v")
+
+[node name="RoomAmbientLight" type="CanvasModulate" parent="." unique_id=1222149700]
+color = Color(0.57, 0.61, 0.7, 1)
+
+[node name="RoomBackdrop" type="CanvasLayer" parent="." unique_id=1238596184]
+layer = -1
+
+[node name="OutsideRoom" type="ColorRect" parent="RoomBackdrop" unique_id=1639604413]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.036, 0.04, 0.052, 1)
+
+[node name="Phone" parent="." unique_id=77568748 instance=ExtResource("5_phone")]
+position = Vector2(-165, -185)
+
+[node name="Prologue" parent="." unique_id=1083103718 node_paths=PackedStringArray("player", "interaction_origin", "phone") instance=ExtResource("6_prologue")]
+player = NodePath("../joshua2D")
+interaction_origin = NodePath("../joshua2D/CollisionShape2D")
+phone = NodePath("../Phone")

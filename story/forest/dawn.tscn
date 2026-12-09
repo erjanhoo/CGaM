@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://story/forest/dawn.gd" id="1"]
+[ext_resource type="PackedScene" path="res://joshua.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://story/characters/ernie.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://story/dialogue_ui.tscn" id="4"]
+
+[ext_resource type="AudioStream" path="res://assets/audio/hollow_oak_dawn.wav" id="5"]
+
+[sub_resource type="RectangleShape2D" id="ernie_feet"]
+size = Vector2(29, 16)
+
+[node name="Dawn" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1")
+
+[node name="Daylight" type="CanvasModulate" parent="."]
+color = Color(1.12, 1.2, 1.37, 1)
+
+[node name="Joshua" parent="." instance=ExtResource("2")]
+scale = Vector2(0.76, 0.76)
+
+[node name="Ernie" parent="." instance=ExtResource("3")]
+scale = Vector2(0.76, 0.76)
+
+[node name="ErnieBody" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ErnieBody"]
+shape = SubResource("ernie_feet")
+
+[node name="Ambience" type="AudioStreamPlayer" parent="."]
+bus = &"SFX"
+stream = ExtResource("5")
+volume_db = -14.0
+
+[node name="Dialogue" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="DialogueUI" parent="Dialogue" instance=ExtResource("4")]

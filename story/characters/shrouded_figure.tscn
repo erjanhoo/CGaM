@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/characters/shrouded_figure_frames.tres" id="1"]
+
+[node name="ShroudedFigure" type="AnimatedSprite2D"]
+texture_filter = 1
+sprite_frames = ExtResource("1")
+animation = &"idle_down"
+autoplay = "idle_down"

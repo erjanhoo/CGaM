@@ -1,0 +1,1433 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://cjswj8bo8sfni"]
+
+[ext_resource type="Texture2D" uid="uid://b0gux4mwx2qom" path="res://assets/characters/joshua_atlas.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://1s0exhqqbtky" path="res://assets/characters/joshua_gait_atlas.png" id="2_gait"]
+
+[sub_resource type="AtlasTexture" id="frame_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_4"]
+atlas = ExtResource("1")
+region = Rect2(512, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_17"]
+atlas = ExtResource("1")
+region = Rect2(128, 256, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_30"]
+atlas = ExtResource("1")
+region = Rect2(768, 384, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_43"]
+atlas = ExtResource("1")
+region = Rect2(384, 640, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_13"]
+atlas = ExtResource("1")
+region = Rect2(640, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_26"]
+atlas = ExtResource("1")
+region = Rect2(256, 384, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_39"]
+atlas = ExtResource("1")
+region = Rect2(896, 512, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_3"]
+atlas = ExtResource("1")
+region = Rect2(384, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_2"]
+atlas = ExtResource("1")
+region = Rect2(256, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_1"]
+atlas = ExtResource("1")
+region = Rect2(128, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_16"]
+atlas = ExtResource("1")
+region = Rect2(0, 256, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_15"]
+atlas = ExtResource("1")
+region = Rect2(896, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_14"]
+atlas = ExtResource("1")
+region = Rect2(768, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_29"]
+atlas = ExtResource("1")
+region = Rect2(640, 384, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_28"]
+atlas = ExtResource("1")
+region = Rect2(512, 384, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_27"]
+atlas = ExtResource("1")
+region = Rect2(384, 384, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_42"]
+atlas = ExtResource("1")
+region = Rect2(256, 640, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_41"]
+atlas = ExtResource("1")
+region = Rect2(128, 640, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_40"]
+atlas = ExtResource("1")
+region = Rect2(0, 640, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_1_0"]
+atlas = ExtResource("2_gait")
+region = Rect2(0, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_1_1"]
+atlas = ExtResource("2_gait")
+region = Rect2(128, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_1_2"]
+atlas = ExtResource("2_gait")
+region = Rect2(256, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_1_3"]
+atlas = ExtResource("2_gait")
+region = Rect2(384, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_1_4"]
+atlas = ExtResource("2_gait")
+region = Rect2(512, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_1_5"]
+atlas = ExtResource("2_gait")
+region = Rect2(640, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_1_6"]
+atlas = ExtResource("2_gait")
+region = Rect2(768, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_1_7"]
+atlas = ExtResource("2_gait")
+region = Rect2(896, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_3_0"]
+atlas = ExtResource("2_gait")
+region = Rect2(0, 384, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_3_1"]
+atlas = ExtResource("2_gait")
+region = Rect2(128, 384, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_3_2"]
+atlas = ExtResource("2_gait")
+region = Rect2(256, 384, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_3_3"]
+atlas = ExtResource("2_gait")
+region = Rect2(384, 384, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_3_4"]
+atlas = ExtResource("2_gait")
+region = Rect2(512, 384, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_3_5"]
+atlas = ExtResource("2_gait")
+region = Rect2(640, 384, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_3_6"]
+atlas = ExtResource("2_gait")
+region = Rect2(768, 384, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_3_7"]
+atlas = ExtResource("2_gait")
+region = Rect2(896, 384, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_7_0"]
+atlas = ExtResource("2_gait")
+region = Rect2(0, 896, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_7_1"]
+atlas = ExtResource("2_gait")
+region = Rect2(128, 896, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_7_2"]
+atlas = ExtResource("2_gait")
+region = Rect2(256, 896, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_7_3"]
+atlas = ExtResource("2_gait")
+region = Rect2(384, 896, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_7_4"]
+atlas = ExtResource("2_gait")
+region = Rect2(512, 896, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_7_5"]
+atlas = ExtResource("2_gait")
+region = Rect2(640, 896, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_7_6"]
+atlas = ExtResource("2_gait")
+region = Rect2(768, 896, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_7_7"]
+atlas = ExtResource("2_gait")
+region = Rect2(896, 896, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_11_0"]
+atlas = ExtResource("2_gait")
+region = Rect2(0, 1408, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_11_1"]
+atlas = ExtResource("2_gait")
+region = Rect2(128, 1408, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_11_2"]
+atlas = ExtResource("2_gait")
+region = Rect2(256, 1408, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_11_3"]
+atlas = ExtResource("2_gait")
+region = Rect2(384, 1408, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_11_4"]
+atlas = ExtResource("2_gait")
+region = Rect2(512, 1408, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_11_5"]
+atlas = ExtResource("2_gait")
+region = Rect2(640, 1408, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_11_6"]
+atlas = ExtResource("2_gait")
+region = Rect2(768, 1408, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_11_7"]
+atlas = ExtResource("2_gait")
+region = Rect2(896, 1408, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_15_0"]
+atlas = ExtResource("2_gait")
+region = Rect2(0, 1920, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_15_1"]
+atlas = ExtResource("2_gait")
+region = Rect2(128, 1920, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_15_2"]
+atlas = ExtResource("2_gait")
+region = Rect2(256, 1920, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_15_3"]
+atlas = ExtResource("2_gait")
+region = Rect2(384, 1920, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_15_4"]
+atlas = ExtResource("2_gait")
+region = Rect2(512, 1920, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_15_5"]
+atlas = ExtResource("2_gait")
+region = Rect2(640, 1920, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_15_6"]
+atlas = ExtResource("2_gait")
+region = Rect2(768, 1920, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_15_7"]
+atlas = ExtResource("2_gait")
+region = Rect2(896, 1920, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_5_0"]
+atlas = ExtResource("2_gait")
+region = Rect2(0, 640, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_5_1"]
+atlas = ExtResource("2_gait")
+region = Rect2(128, 640, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_5_2"]
+atlas = ExtResource("2_gait")
+region = Rect2(256, 640, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_5_3"]
+atlas = ExtResource("2_gait")
+region = Rect2(384, 640, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_5_4"]
+atlas = ExtResource("2_gait")
+region = Rect2(512, 640, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_5_5"]
+atlas = ExtResource("2_gait")
+region = Rect2(640, 640, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_5_6"]
+atlas = ExtResource("2_gait")
+region = Rect2(768, 640, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_5_7"]
+atlas = ExtResource("2_gait")
+region = Rect2(896, 640, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_9_0"]
+atlas = ExtResource("2_gait")
+region = Rect2(0, 1152, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_9_1"]
+atlas = ExtResource("2_gait")
+region = Rect2(128, 1152, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_9_2"]
+atlas = ExtResource("2_gait")
+region = Rect2(256, 1152, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_9_3"]
+atlas = ExtResource("2_gait")
+region = Rect2(384, 1152, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_9_4"]
+atlas = ExtResource("2_gait")
+region = Rect2(512, 1152, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_9_5"]
+atlas = ExtResource("2_gait")
+region = Rect2(640, 1152, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_9_6"]
+atlas = ExtResource("2_gait")
+region = Rect2(768, 1152, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_9_7"]
+atlas = ExtResource("2_gait")
+region = Rect2(896, 1152, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_13_0"]
+atlas = ExtResource("2_gait")
+region = Rect2(0, 1664, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_13_1"]
+atlas = ExtResource("2_gait")
+region = Rect2(128, 1664, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_13_2"]
+atlas = ExtResource("2_gait")
+region = Rect2(256, 1664, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_13_3"]
+atlas = ExtResource("2_gait")
+region = Rect2(384, 1664, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_13_4"]
+atlas = ExtResource("2_gait")
+region = Rect2(512, 1664, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_13_5"]
+atlas = ExtResource("2_gait")
+region = Rect2(640, 1664, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_13_6"]
+atlas = ExtResource("2_gait")
+region = Rect2(768, 1664, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_13_7"]
+atlas = ExtResource("2_gait")
+region = Rect2(896, 1664, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_0_0"]
+atlas = ExtResource("2_gait")
+region = Rect2(0, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_0_1"]
+atlas = ExtResource("2_gait")
+region = Rect2(128, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_0_2"]
+atlas = ExtResource("2_gait")
+region = Rect2(256, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_0_3"]
+atlas = ExtResource("2_gait")
+region = Rect2(384, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_0_4"]
+atlas = ExtResource("2_gait")
+region = Rect2(512, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_0_5"]
+atlas = ExtResource("2_gait")
+region = Rect2(640, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_0_6"]
+atlas = ExtResource("2_gait")
+region = Rect2(768, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_0_7"]
+atlas = ExtResource("2_gait")
+region = Rect2(896, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_2_0"]
+atlas = ExtResource("2_gait")
+region = Rect2(0, 256, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_2_1"]
+atlas = ExtResource("2_gait")
+region = Rect2(128, 256, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_2_2"]
+atlas = ExtResource("2_gait")
+region = Rect2(256, 256, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_2_3"]
+atlas = ExtResource("2_gait")
+region = Rect2(384, 256, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_2_4"]
+atlas = ExtResource("2_gait")
+region = Rect2(512, 256, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_2_5"]
+atlas = ExtResource("2_gait")
+region = Rect2(640, 256, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_2_6"]
+atlas = ExtResource("2_gait")
+region = Rect2(768, 256, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_2_7"]
+atlas = ExtResource("2_gait")
+region = Rect2(896, 256, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_6_0"]
+atlas = ExtResource("2_gait")
+region = Rect2(0, 768, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_6_1"]
+atlas = ExtResource("2_gait")
+region = Rect2(128, 768, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_6_2"]
+atlas = ExtResource("2_gait")
+region = Rect2(256, 768, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_6_3"]
+atlas = ExtResource("2_gait")
+region = Rect2(384, 768, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_6_4"]
+atlas = ExtResource("2_gait")
+region = Rect2(512, 768, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_6_5"]
+atlas = ExtResource("2_gait")
+region = Rect2(640, 768, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_6_6"]
+atlas = ExtResource("2_gait")
+region = Rect2(768, 768, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_6_7"]
+atlas = ExtResource("2_gait")
+region = Rect2(896, 768, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_10_0"]
+atlas = ExtResource("2_gait")
+region = Rect2(0, 1280, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_10_1"]
+atlas = ExtResource("2_gait")
+region = Rect2(128, 1280, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_10_2"]
+atlas = ExtResource("2_gait")
+region = Rect2(256, 1280, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_10_3"]
+atlas = ExtResource("2_gait")
+region = Rect2(384, 1280, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_10_4"]
+atlas = ExtResource("2_gait")
+region = Rect2(512, 1280, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_10_5"]
+atlas = ExtResource("2_gait")
+region = Rect2(640, 1280, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_10_6"]
+atlas = ExtResource("2_gait")
+region = Rect2(768, 1280, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_10_7"]
+atlas = ExtResource("2_gait")
+region = Rect2(896, 1280, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_14_0"]
+atlas = ExtResource("2_gait")
+region = Rect2(0, 1792, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_14_1"]
+atlas = ExtResource("2_gait")
+region = Rect2(128, 1792, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_14_2"]
+atlas = ExtResource("2_gait")
+region = Rect2(256, 1792, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_14_3"]
+atlas = ExtResource("2_gait")
+region = Rect2(384, 1792, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_14_4"]
+atlas = ExtResource("2_gait")
+region = Rect2(512, 1792, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_14_5"]
+atlas = ExtResource("2_gait")
+region = Rect2(640, 1792, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_14_6"]
+atlas = ExtResource("2_gait")
+region = Rect2(768, 1792, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_14_7"]
+atlas = ExtResource("2_gait")
+region = Rect2(896, 1792, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_4_0"]
+atlas = ExtResource("2_gait")
+region = Rect2(0, 512, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_4_1"]
+atlas = ExtResource("2_gait")
+region = Rect2(128, 512, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_4_2"]
+atlas = ExtResource("2_gait")
+region = Rect2(256, 512, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_4_3"]
+atlas = ExtResource("2_gait")
+region = Rect2(384, 512, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_4_4"]
+atlas = ExtResource("2_gait")
+region = Rect2(512, 512, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_4_5"]
+atlas = ExtResource("2_gait")
+region = Rect2(640, 512, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_4_6"]
+atlas = ExtResource("2_gait")
+region = Rect2(768, 512, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_4_7"]
+atlas = ExtResource("2_gait")
+region = Rect2(896, 512, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_8_0"]
+atlas = ExtResource("2_gait")
+region = Rect2(0, 1024, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_8_1"]
+atlas = ExtResource("2_gait")
+region = Rect2(128, 1024, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_8_2"]
+atlas = ExtResource("2_gait")
+region = Rect2(256, 1024, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_8_3"]
+atlas = ExtResource("2_gait")
+region = Rect2(384, 1024, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_8_4"]
+atlas = ExtResource("2_gait")
+region = Rect2(512, 1024, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_8_5"]
+atlas = ExtResource("2_gait")
+region = Rect2(640, 1024, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_8_6"]
+atlas = ExtResource("2_gait")
+region = Rect2(768, 1024, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_8_7"]
+atlas = ExtResource("2_gait")
+region = Rect2(896, 1024, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_12_0"]
+atlas = ExtResource("2_gait")
+region = Rect2(0, 1536, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_12_1"]
+atlas = ExtResource("2_gait")
+region = Rect2(128, 1536, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_12_2"]
+atlas = ExtResource("2_gait")
+region = Rect2(256, 1536, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_12_3"]
+atlas = ExtResource("2_gait")
+region = Rect2(384, 1536, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_12_4"]
+atlas = ExtResource("2_gait")
+region = Rect2(512, 1536, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_12_5"]
+atlas = ExtResource("2_gait")
+region = Rect2(640, 1536, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_12_6"]
+atlas = ExtResource("2_gait")
+region = Rect2(768, 1536, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="gait_12_7"]
+atlas = ExtResource("2_gait")
+region = Rect2(896, 1536, 128, 128)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_0")
+}],
+"loop": 1,
+"name": &"idle_down",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_4")
+}],
+"loop": 1,
+"name": &"idle_lantern_down",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_17")
+}],
+"loop": 1,
+"name": &"idle_lantern_left",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_30")
+}],
+"loop": 1,
+"name": &"idle_lantern_right",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_43")
+}],
+"loop": 1,
+"name": &"idle_lantern_up",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_13")
+}],
+"loop": 1,
+"name": &"idle_left",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_26")
+}],
+"loop": 1,
+"name": &"idle_right",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_39")
+}],
+"loop": 1,
+"name": &"idle_up",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_1")
+}],
+"loop": 0,
+"name": &"lower_lantern_down",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_17")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_16")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_15")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_14")
+}],
+"loop": 0,
+"name": &"lower_lantern_left",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_30")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_29")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_28")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_27")
+}],
+"loop": 0,
+"name": &"lower_lantern_right",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_43")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_42")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_41")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_40")
+}],
+"loop": 0,
+"name": &"lower_lantern_up",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_4")
+}],
+"loop": 0,
+"name": &"raise_lantern_down",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_14")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_15")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_16")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_17")
+}],
+"loop": 0,
+"name": &"raise_lantern_left",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_27")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_28")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_29")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_30")
+}],
+"loop": 0,
+"name": &"raise_lantern_right",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frame_40")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_41")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_42")
+}, {
+"duration": 1.0,
+"texture": SubResource("frame_43")
+}],
+"loop": 0,
+"name": &"raise_lantern_up",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("gait_1_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_1_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_1_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_1_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_1_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_1_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_1_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_1_7")
+}],
+"loop": 1,
+"name": &"run_down",
+"speed": 20.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("gait_3_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_3_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_3_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_3_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_3_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_3_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_3_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_3_7")
+}],
+"loop": 1,
+"name": &"run_lantern_down",
+"speed": 20.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("gait_7_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_7_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_7_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_7_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_7_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_7_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_7_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_7_7")
+}],
+"loop": 1,
+"name": &"run_lantern_left",
+"speed": 20.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("gait_11_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_11_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_11_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_11_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_11_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_11_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_11_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_11_7")
+}],
+"loop": 1,
+"name": &"run_lantern_right",
+"speed": 20.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("gait_15_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_15_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_15_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_15_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_15_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_15_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_15_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_15_7")
+}],
+"loop": 1,
+"name": &"run_lantern_up",
+"speed": 20.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("gait_5_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_5_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_5_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_5_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_5_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_5_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_5_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_5_7")
+}],
+"loop": 1,
+"name": &"run_left",
+"speed": 20.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("gait_9_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_9_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_9_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_9_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_9_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_9_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_9_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_9_7")
+}],
+"loop": 1,
+"name": &"run_right",
+"speed": 20.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("gait_13_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_13_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_13_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_13_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_13_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_13_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_13_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_13_7")
+}],
+"loop": 1,
+"name": &"run_up",
+"speed": 20.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("gait_0_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_0_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_0_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_0_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_0_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_0_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_0_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_0_7")
+}],
+"loop": 1,
+"name": &"walk_down",
+"speed": 15.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("gait_2_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_2_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_2_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_2_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_2_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_2_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_2_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_2_7")
+}],
+"loop": 1,
+"name": &"walk_lantern_down",
+"speed": 15.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("gait_6_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_6_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_6_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_6_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_6_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_6_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_6_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_6_7")
+}],
+"loop": 1,
+"name": &"walk_lantern_left",
+"speed": 15.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("gait_10_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_10_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_10_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_10_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_10_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_10_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_10_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_10_7")
+}],
+"loop": 1,
+"name": &"walk_lantern_right",
+"speed": 15.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("gait_14_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_14_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_14_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_14_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_14_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_14_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_14_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_14_7")
+}],
+"loop": 1,
+"name": &"walk_lantern_up",
+"speed": 15.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("gait_4_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_4_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_4_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_4_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_4_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_4_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_4_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_4_7")
+}],
+"loop": 1,
+"name": &"walk_left",
+"speed": 15.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("gait_8_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_8_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_8_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_8_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_8_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_8_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_8_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_8_7")
+}],
+"loop": 1,
+"name": &"walk_right",
+"speed": 15.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("gait_12_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_12_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_12_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_12_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_12_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_12_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_12_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("gait_12_7")
+}],
+"loop": 1,
+"name": &"walk_up",
+"speed": 15.0
+}]
+metadata/lantern_flames = {
+"idle_lantern_down": PackedVector2Array(22.5, 12.699997),
+"idle_lantern_left": PackedVector2Array(-31.166668, 11.833336),
+"idle_lantern_right": PackedVector2Array(32.1, 9.5),
+"idle_lantern_up": PackedVector2Array(31.772728, 6.954544),
+"lower_lantern_down": PackedVector2Array(22.5, 12.699997, 0.5, 18.833336, 1.0714264, 24.071426, 1, 31),
+"lower_lantern_left": PackedVector2Array(-31.166668, 11.833336, -23.5, 15, -13.099998, 17.5, -12.25, 30.25),
+"lower_lantern_right": PackedVector2Array(32.1, 9.5, 24.300003, 15.300003, 16, 20, 12, 30),
+"lower_lantern_up": PackedVector2Array(31.772728, 6.954544, 26.5, 10.699997, 19.166664, 11.5, 24, 13),
+"raise_lantern_down": PackedVector2Array(1, 31, 1.0714264, 24.071426, 0.5, 18.833336, 22.5, 12.699997),
+"raise_lantern_left": PackedVector2Array(-12.25, 30.25, -13.099998, 17.5, -23.5, 15, -31.166668, 11.833336),
+"raise_lantern_right": PackedVector2Array(12, 30, 16, 20, 24.300003, 15.300003, 32.1, 9.5),
+"raise_lantern_up": PackedVector2Array(24, 13, 19.166664, 11.5, 26.5, 10.699997, 31.772728, 6.954544),
+"run_lantern_down": PackedVector2Array(24, 18, 24, 16, 24, 12, 24, 14, 26.67, 19.33, 26.67, 17.33, 26.67, 13.33, 26.67, 15.33),
+"run_lantern_left": PackedVector2Array(-19.5, 15, -19.5, 13, -19.5, 9, -19.5, 11, -26.67, 14.67, -26.67, 12.67, -26.67, 8.67, -26.67, 10.67),
+"run_lantern_right": PackedVector2Array(22.57, 15.14, 22.57, 13.14, 22.57, 9.14, 22.57, 11.14, 32, 16.4, 32, 14.4, 32, 10.4, 32, 12.4),
+"run_lantern_up": PackedVector2Array(26.4, 14.4, 26.4, 12.4, 26.4, 8.4, 26.4, 10.4, 29.33, 17.33, 29.33, 15.33, 29.33, 11.33, 29.33, 13.33),
+"walk_lantern_down": PackedVector2Array(26.4, 15.6, 26.4, 13.6, 26.4, 13.6, 26.4, 13.6, 26, 16, 26, 14, 26, 14, 26, 14),
+"walk_lantern_left": PackedVector2Array(-28.5, 11.5, -28.5, 9.5, -28.5, 9.5, -28.5, 9.5, -29, 14, -29, 12, -29, 12, -29, 12),
+"walk_lantern_right": PackedVector2Array(24, 17, 24, 15, 24, 15, 24, 15, 22.67, 15.33, 22.67, 13.33, 22.67, 13.33, 22.67, 13.33),
+"walk_lantern_up": PackedVector2Array(26, 15, 26, 13, 26, 13, 26, 13, 24, 14, 24, 12, 24, 12, 24, 12)
+}
