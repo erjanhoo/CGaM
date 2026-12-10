@@ -4,6 +4,7 @@ signal connection_made(id: StringName)
 
 const Catalog = preload("res://story/evidence_catalog.gd")
 const Notes = preload("res://story/case_notes.gd")
+const Save = preload("res://story/checkpoint_store.gd")
 const Graph = preload("res://story/evidence_graph.gd")
 const UI = preload("res://menu/interface_style.gd")
 const Chime = preload("res://assets/audio/reconstruction_chime.wav")
@@ -18,6 +19,7 @@ var selection_body: Label
 var feedback: Label
 var links := VBoxContainer.new()
 var chime := AudioStreamPlayer.new()
+var scene_links := 0
 
 
 func _ready() -> void:
@@ -77,8 +79,18 @@ func _ready() -> void:
 
 func show_case(discovered: Array[StringName], existing: Array[StringName]) -> void:
 	selected = &""
-	edges = existing.duplicate()
-	graph.populate(discovered, edges)
+	var scene := get_tree().current_scene
+	var legacy := scene != null and scene.scene_file_path == Save.HOSPITAL_SCENE
+	var order: Array[StringName] = Catalog.ORDER if legacy else Catalog.CHAPTER_ORDER
+	edges.clear()
+	scene_links = 0
+	for id: StringName in Catalog.CONNECTIONS:
+		var pair: Array = Catalog.CONNECTIONS[id].pair
+		if pair[0] in order and pair[1] in order:
+			scene_links += 1
+			if id in existing:
+				edges.append(id)
+	graph.populate(discovered, edges, order)
 	_clear_selection()
 	_show_links()
 
@@ -107,7 +119,7 @@ func _pick(id: StringName) -> void:
 	edges.append(connection)
 	connection_made.emit(connection)
 	graph.update_links(edges)
-	feedback.text = found.title + ". Хелен можно задать новый вопрос."
+	feedback.text = found.title + ". Связь добавлена в блокнот."
 	chime.play()
 	_show_links()
 
@@ -132,7 +144,7 @@ func _clear_selection() -> void:
 
 
 func _show_links() -> void:
-	counter.text = "Связи  %d / %d" % [edges.size(), Catalog.CONNECTIONS.size()]
+	counter.text = "Связи  %d / %d" % [edges.size(), scene_links]
 	for row in links.get_children():
 		links.remove_child(row)
 		row.queue_free()

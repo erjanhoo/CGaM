@@ -33,7 +33,7 @@ func begin(dialogue: DialogueUI) -> void:
 	await receiver.finished
 	static_line.volume_db = -23.0
 	static_line.play()
-	await get_tree().create_timer(0.55).timeout
+	await get_tree().create_timer(0.55, false).timeout
 	static_line.volume_db = -33.0
 
 	dialogue.begin(Lines.MAIN, true)
@@ -52,7 +52,7 @@ func begin(dialogue: DialogueUI) -> void:
 	_play(HANGUP, -12.0)
 	await receiver.finished
 	_play(DIAL_TONE, -18.0)
-	await get_tree().create_timer(1.2).timeout
+	await get_tree().create_timer(1.2, false).timeout
 	completed.emit(attitude)
 
 

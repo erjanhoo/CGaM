@@ -7,6 +7,8 @@ const HALF_CONE_DOT := 0.819152
 const SIGHT_DISTANCE := 216.0
 const DARK_SIGHT_DISTANCE := 72.0
 const EXPOSURE_SECONDS := 0.5
+const CONTACT_DISTANCE := 44.0
+const CONTACT_SECONDS := 0.24
 const LOOK_SECONDS := 2.0
 const BASE_ENERGY := 1.02
 
@@ -99,19 +101,33 @@ func advance(delta: float) -> void:
 	_play_pose(look_time == 0.0)
 
 
-func observe(target_position: Vector2, flashlight_on: bool, delta: float) -> bool:
-	if not is_visible_in_tree() or not active or not _has_line_of_sight(target_position, flashlight_on):
+func observe(target_position: Vector2, flashlight_on: bool, delta: float, close_only := false) -> bool:
+	if not is_visible_in_tree() or not active:
 		reset_detection()
 		return false
 
+	# The sprite is centered on its torso. Check range and cover from its feet.
+	var from := global_position + Vector2(0, 30.0 * global_transform.get_scale().y)
+	var difference := target_position - from
+	var contact := difference.length_squared() <= CONTACT_DISTANCE * CONTACT_DISTANCE
+	var reach := SIGHT_DISTANCE if flashlight_on else DARK_SIGHT_DISTANCE
+	var visible_at_range := (not close_only and difference.length_squared() <= reach * reach
+		and difference.normalized().dot(look_direction) >= HALF_CONE_DOT)
+	if not (contact or visible_at_range) or not _has_clear_path(from, target_position):
+		reset_detection()
+		return false
 	if exposure == 0.0:
 		alert.play()
-	exposure = minf(EXPOSURE_SECONDS, exposure + delta)
+	var speed := EXPOSURE_SECONDS / CONTACT_SECONDS if contact else 1.0
+	exposure = minf(EXPOSURE_SECONDS, exposure + delta * speed)
 	lantern.energy = BASE_ENERGY + 1.65 * (exposure / EXPOSURE_SECONDS)
+	queue_redraw()
 	return exposure >= EXPOSURE_SECONDS
 
 
 func reset_detection() -> void:
+	if exposure > 0.0:
+		queue_redraw()
 	exposure = 0.0
 	if alert.playing:
 		alert.stop()
@@ -119,16 +135,20 @@ func reset_detection() -> void:
 		lantern.energy = BASE_ENERGY
 
 
-func _has_line_of_sight(target_position: Vector2, flashlight_on: bool) -> bool:
-	# The sprite is centered on its torso; use its feet for terrain cover.
-	var ground_position := global_position + Vector2(0, 30.0 * global_transform.get_scale().y)
-	var difference := target_position - ground_position
-	var reach := SIGHT_DISTANCE if flashlight_on else DARK_SIGHT_DISTANCE
-	if difference.length_squared() > reach * reach or difference.normalized().dot(look_direction) < HALF_CONE_DOT:
-		return false
-
-	var ray := PhysicsRayQueryParameters2D.create(ground_position, target_position, obstacle_mask)
+func _has_clear_path(from: Vector2, target_position: Vector2) -> bool:
+	var ray := PhysicsRayQueryParameters2D.create(from, target_position, obstacle_mask)
 	return get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+func _draw() -> void:
+	if exposure <= 0.0:
+		return
+	var center := Vector2(0, -48)
+	var tint := Color("#d4775c")
+	draw_circle(center, 10.0, Color("#191018"))
+	draw_arc(center, 8.0, -PI / 2.0, -PI / 2.0 + TAU * exposure / EXPOSURE_SECONDS, 20, tint, 2.0, true)
+	draw_line(center - Vector2(0, 4), center + Vector2(0, 1), tint, 2.0)
+	draw_circle(center + Vector2(0, 4), 1.0, tint)
 
 
 func _play_pose(moving: bool) -> void:

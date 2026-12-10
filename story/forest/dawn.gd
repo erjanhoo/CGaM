@@ -62,7 +62,7 @@ func _ready() -> void:
 	clock_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.add_child(clock_card)
 	clock_card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	await get_tree().create_timer(1.2).timeout
+	await get_tree().create_timer(1.2, false).timeout
 	var fade := create_tween()
 	fade.tween_property(clock_card, "modulate:a", 0.0, 0.45)
 	await fade.finished
@@ -94,7 +94,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _confront_ernie() -> void:
-	await get_tree().create_timer(0.35).timeout
+	await get_tree().create_timer(0.35, false).timeout
 	await _say(Lines.OPENING)
 	dialogue.choose(Lines.OPTIONS)
 	ending_choice = await dialogue.choice_selected
@@ -184,22 +184,12 @@ func _place_player(location: Vector2) -> void:
 
 
 func _build_clearing() -> void:
-	var canvas := SubViewport.new()
-	canvas.size = Layout.SIZE / 2
-	canvas.disable_3d = true
-	canvas.render_target_update_mode = SubViewport.UPDATE_ONCE
-	add_child(canvas)
 	var art := ClearingArt.new()
-	art.position = Vector2(canvas.size) / 2.0
-	art.scale = Vector2(0.5, 0.5)
 	art.gate_open = true
-	canvas.add_child(art)
-	var background := Sprite2D.new()
-	background.texture = canvas.get_texture()
-	background.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	background.scale = Vector2(2, 2)
-	background.z_index = -3
-	add_child(background)
+	art.bake_on(self)
+	var canopy := ClearingArt.new()
+	canopy.foreground_only = true
+	canopy.bake_on(self)
 
 	var layer := CanvasLayer.new()
 	layer.layer = 2

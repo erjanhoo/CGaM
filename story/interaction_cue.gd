@@ -5,6 +5,7 @@ const CAPTION := "Нажмите E"
 var show_border := true
 var border := PackedVector2Array()
 var caption_at := Vector2.ZERO
+var text_value := CAPTION
 
 
 func _ready() -> void:
@@ -14,7 +15,8 @@ func _ready() -> void:
 	hide()
 
 
-func configure(rect: Rect2, corner: float = 0.0, caption_below := false) -> void:
+func configure(rect: Rect2, corner: float = 0.0, caption_below := false, prompt := CAPTION) -> void:
+	text_value = prompt
 	var a := rect.position
 	var b := rect.end
 	border = PackedVector2Array([
@@ -33,8 +35,8 @@ func _draw() -> void:
 		draw_polyline(border, Color(1, 1, 1, 0.12), 9.0, true)
 		draw_polyline(border, Color(1, 1, 1, 0.30), 5.0, true)
 		draw_polyline(border, Color.WHITE, 2.0, true)
-	var width := FONT.get_string_size(CAPTION, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+	var width := FONT.get_string_size(text_value, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 	var baseline := caption_at - Vector2(width * 0.5, 0)
-	draw_string_outline(FONT, baseline, CAPTION, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 7, Color("#15121a"))
-	draw_string_outline(FONT, baseline, CAPTION, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 2, Color.WHITE)
-	draw_string(FONT, baseline, CAPTION, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
+	draw_string_outline(FONT, baseline, text_value, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 7, Color("#15121a"))
+	draw_string_outline(FONT, baseline, text_value, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 2, Color.WHITE)
+	draw_string(FONT, baseline, text_value, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)

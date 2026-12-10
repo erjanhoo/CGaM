@@ -2,6 +2,7 @@ extends Control
 
 signal closed
 signal quit_confirmed
+signal new_game_confirmed
 
 const PAPER := Color("#e8d4b3")
 const MUTED := Color("#ac9678")
@@ -76,6 +77,7 @@ func show_controls() -> void:
 	_add_text("E — взаимодействие")
 	_add_text("Удерживайте Backspace, чтобы пропустить реплики")
 	_add_text("J — блокнот Джошуа")
+	_add_text("Esc — пауза")
 	_add_text("Удерживайте пробел 3 секунды, чтобы пропустить пролог")
 	_add_button("Назад", dismiss).grab_focus()
 
@@ -85,6 +87,13 @@ func show_exit() -> void:
 	_add_text("Выйти из игры «Безумие»?")
 	_add_button("Отмена", dismiss).grab_focus()
 	_add_button("Выйти", func(): quit_confirmed.emit())
+
+
+func show_new_game() -> void:
+	_prepare("Новая игра")
+	_add_text("Начать сначала? При первом автосохранении текущий прогресс будет заменён.")
+	_add_button("Отмена", dismiss).grab_focus()
+	_add_button("Начать", func(): new_game_confirmed.emit())
 
 
 func dismiss() -> void:
@@ -124,6 +133,15 @@ func _add_button(caption: String, handler: Callable) -> Button:
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.pressed.connect(handler)
 	actions.add_child(button)
+	var children := actions.get_children()
+	for i in children.size():
+		var choice := children[i] as Button
+		var previous := choice.get_path_to(children[posmod(i - 1, children.size())])
+		var next := choice.get_path_to(children[(i + 1) % children.size()])
+		choice.focus_previous = previous
+		choice.focus_neighbor_left = previous
+		choice.focus_next = next
+		choice.focus_neighbor_right = next
 	return button
 
 
@@ -134,8 +152,8 @@ func _layout() -> void:
 	theme_style.default_font_size = clampi(roundi(layout_scale * 21.0), 12, 27)
 	title.add_theme_font_size_override("font_size", clampi(roundi(layout_scale * 36.0), 19, 42))
 	var panel_size := Vector2(minf(size.x * 0.89, 630.0), minf(size.y * 0.82, 440.0))
-	if title.text == "Выход":
-		panel_size.y = minf(size.y * 0.78, 240.0)
+	if title.text in ["Выход", "Новая игра"]:
+		panel_size.y = minf(size.y * 0.78, 260.0)
 	panel.position = (size - panel_size) * 0.5
 	panel.size = panel_size
 

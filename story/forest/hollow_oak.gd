@@ -340,21 +340,11 @@ func _sync_objective() -> void:
 
 
 func _add_background() -> void:
-	background_canvas = SubViewport.new()
-	background_canvas.size = Layout.SIZE / 2
-	background_canvas.disable_3d = true
-	background_canvas.render_target_update_mode = SubViewport.UPDATE_ONCE
-	add_child(background_canvas)
 	clearing_art = Art.new()
-	clearing_art.position = Vector2(background_canvas.size) * 0.5
-	clearing_art.scale = Vector2(0.5, 0.5)
-	background_canvas.add_child(clearing_art)
-	var background := Sprite2D.new()
-	background.texture = background_canvas.get_texture()
-	background.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	background.scale = Vector2(2, 2)
-	background.z_index = -3
-	add_child(background)
+	background_canvas = clearing_art.bake_on(self)
+	var canopy := Art.new()
+	canopy.foreground_only = true
+	canopy.bake_on(self)
 
 
 func _add_lighting() -> void:

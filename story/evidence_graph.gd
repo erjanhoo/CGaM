@@ -12,6 +12,7 @@ const INSET := 13.0
 var cards: Dictionary = {}
 var links: Array[StringName] = []
 var areas: Dictionary = {}
+var order: Array[StringName] = Catalog.CHAPTER_ORDER
 var pulse := 0.0
 var flash: Tween
 
@@ -21,12 +22,13 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(300, 270)
 
 
-func populate(discovered: Array[StringName], edges: Array[StringName]) -> void:
+func populate(discovered: Array[StringName], edges: Array[StringName], card_order: Array[StringName]) -> void:
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
 	cards.clear()
-	for id in Catalog.ORDER:
+	order = card_order
+	for id in order:
 		if id in discovered:
 			var card := Card.new()
 			card.setup(Catalog.CARDS[id])
@@ -58,10 +60,11 @@ func _set_pulse(value: float) -> void:
 func _layout_cards() -> void:
 	var columns := 2 if size.x < 525 else 3
 	var cell_width := maxf(115.0, floorf((size.x - 2.0 * INSET - (columns - 1) * GAP.x) / columns))
-	var rows := ceili(float(Catalog.ORDER.size()) / columns)
+	var rows := ceili(float(order.size()) / columns)
 	custom_minimum_size.y = INSET * 2.0 + rows * CELL_HEIGHT + (rows - 1) * GAP.y
-	for i in Catalog.ORDER.size():
-		var id: StringName = Catalog.ORDER[i]
+	areas.clear()
+	for i in order.size():
+		var id: StringName = order[i]
 		var at := Vector2(INSET, INSET) + Vector2(i % columns, floorf(float(i) / columns)) * Vector2(cell_width + GAP.x, CELL_HEIGHT + GAP.y)
 		var area := Rect2(at, Vector2(cell_width, CELL_HEIGHT))
 		areas[id] = area

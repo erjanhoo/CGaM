@@ -93,7 +93,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_tick_sanity(delta, has_light)
 	if sanity <= 0:
-		_reset_bank("Слишком темно. Я не вижу, куда идти.")
+		_reset_bank("Я потерял сознание. Снова у начала тропы.")
 		return
 	for i in ART.THRESHOLDS.size():
 		if not visited.has(i) and feet.global_position.x < ART.THRESHOLDS[i]:
@@ -118,7 +118,9 @@ func _tick_sanity(delta: float, light_on: bool) -> void:
 		lamp_flicker = 0.32
 	lamp_flicker = maxf(0.0, lamp_flicker - delta)
 	player.lantern_light.visible = lamp_flicker == 0.0
-	if light_on or feet.global_position.distance_to(sanctuary.position) < 150.0:
+	var protected := light_on or feet.global_position.distance_to(sanctuary.position) < 150.0
+	meter.show_darkness_risk(not protected)
+	if protected:
 		dark_timer = 0.0
 		return
 	dark_timer += delta

@@ -91,7 +91,7 @@ func _leave_street() -> void:
 		await enter_car.finished
 		await overlay.fade_to(1.0, 0.65)
 		player.hide()
-		await get_tree().create_timer(drive_seconds).timeout
+		await get_tree().create_timer(drive_seconds, false).timeout
 	var next := STATION_INTERIOR if station else CLEARING
 	var error := get_tree().change_scene_to_file(next)
 	if error != OK:

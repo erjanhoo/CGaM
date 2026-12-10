@@ -157,7 +157,7 @@ func _encounter() -> void:
 	add_child(marina)
 	marina.z_index = 2
 	hearing.set_underwater(true)
-	await get_tree().create_timer(0.65).timeout
+	await get_tree().create_timer(0.65, false).timeout
 	await _say(MARINA_OPENING)
 	dialogue.choose(CHOICES)
 	var answer: int = await dialogue.choice_selected
@@ -222,7 +222,7 @@ func _inspect_flavour(id: StringName) -> void:
 		CaseJournal.record_optional(&"wreck_prints")
 	if id == &"ring":
 		player.lantern_light.hide()
-		await get_tree().create_timer(0.3).timeout
+		await get_tree().create_timer(0.3, false).timeout
 		player.lantern_light.show()
 		art.ring_known = true
 		_redraw_art()

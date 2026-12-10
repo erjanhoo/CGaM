@@ -16,21 +16,24 @@ var access_overlay := ColorRect.new()
 var access_panel := Accessibility.new()
 var volume_controls: Array[HSlider] = []
 var navigation: Array[Control] = []
+var mode_value: Label
+var resolution_value: Label
 
 
 func _ready() -> void:
 	Typography.add_art_label(self, "НАСТРОЙКИ", Rect2(975, 45, 562, 90), 69, Typography.GOLD)
-	var labels := ["Общая громкость", "Громкость музыки", "Громкость эффектов", "Полный экран", "Разрешение", "Язык"]
+	var labels := ["Общая громкость", "Громкость музыки", "Громкость эффектов", "Режим экрана", "Разрешение", "Язык"]
 	for index in labels.size():
 		var y: int = [194, 269, 344, 422, 498, 577][index]
 		Typography.add_art_label(self, labels[index], Rect2(995, y, 247, 52), 25,
 			Typography.PAPER, HORIZONTAL_ALIGNMENT_LEFT)
-	Typography.add_art_label(self, "1920 × 1080", Rect2(1288, 506, 206, 39), 29)
+	mode_value = Typography.add_art_label(self, "", Rect2(1248, 427, 278, 43), 27)
+	resolution_value = Typography.add_art_label(self, "", Rect2(1288, 506, 206, 39), 29)
 	Typography.add_art_label(self, "Русский", Rect2(1288, 584, 206, 39), 29)
 	for index in SoundMix.CHANNELS.size():
 		var y: float = [205.0, 280.0, 354.0][index]
 		_add_volume(SoundMix.CHANNELS[index], labels[index], y)
-	controls = _add_button("Управление", Rect2(969, 660, 583, 66), func(): controls_requested.emit())
+	controls = _add_button("Управление", Rect2(969, 660, 583, 66), _show_controls_overlay)
 	back = _add_button("Назад", Rect2(1093, 803, 323, 65), _close)
 	access = Button.new()
 	access.text = "Доступность"
@@ -49,15 +52,31 @@ func _ready() -> void:
 		item.focus_previous = item.focus_neighbor_top
 		item.focus_next = item.focus_neighbor_bottom
 	_build_access_overlay()
+	get_viewport().size_changed.connect(_sync_display)
 
 
 func open() -> void:
+	_sync_display()
 	show()
 	volume_controls[0].grab_focus()
 
 
 func focus_controls() -> void:
+	_set_navigation_enabled(true)
 	controls.grab_focus()
+
+
+func _sync_display() -> void:
+	var mode := DisplayServer.window_get_mode()
+	mode_value.text = "Полный экран" if mode in [
+		DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN] else "В окне"
+	var dimensions := DisplayServer.window_get_size()
+	resolution_value.text = "%d × %d" % [dimensions.x, dimensions.y]
+
+
+func _show_controls_overlay() -> void:
+	_set_navigation_enabled(false)
+	controls_requested.emit()
 
 
 func _close() -> void:
@@ -106,8 +125,7 @@ func _build_access_overlay() -> void:
 
 
 func _open_access() -> void:
-	for item in navigation:
-		item.focus_mode = Control.FOCUS_NONE
+	_set_navigation_enabled(false)
 	access_overlay.show()
 	access_panel.reload()
 	access_panel.focus_first()
@@ -115,9 +133,13 @@ func _open_access() -> void:
 
 func _close_access() -> void:
 	access_overlay.hide()
-	for item in navigation:
-		item.focus_mode = Control.FOCUS_ALL
+	_set_navigation_enabled(true)
 	access.grab_focus()
+
+
+func _set_navigation_enabled(value: bool) -> void:
+	for item in navigation:
+		item.focus_mode = Control.FOCUS_ALL if value else Control.FOCUS_NONE
 
 
 func _add_volume(channel: StringName, title: String, y: float) -> void:

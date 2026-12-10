@@ -113,7 +113,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	patrol.advance(delta)
-	if phase == Phase.PATROL and patrol.observe(feet.global_position, flashlight, delta):
+	if phase != Phase.TRAIL and patrol.observe(feet.global_position, flashlight, delta, phase == Phase.HIDE):
 		_recover(false)
 		return
 
@@ -144,6 +144,7 @@ func _flashlight_is_on() -> bool:
 
 
 func _update_darkness(delta: float, flashlight: bool) -> bool:
+	meter.show_darkness_risk(not flashlight, true, flashlight)
 	if flashlight:
 		darkness = 0.0
 		darkness_streak = 0.0
@@ -196,14 +197,14 @@ func _check_story() -> bool:
 func _teach_darkness() -> void:
 	_set_busy(true)
 	await _say(Lines.thoughts(Lines.DARKNESS))
-	_show_hint("В темноте рассудок слабеет. Нажмите F, чтобы включить фонарь.")
+	_show_hint("Нажмите F, чтобы остановить потерю рассудка. При срыве Джошуа потеряет сознание.", 6.0)
 	_set_busy(false)
 
 
 func _hear_voice(lines: Array) -> void:
 	_set_busy(true)
 	rain.volume_db = -80.0
-	await get_tree().create_timer(0.85).timeout
+	await get_tree().create_timer(0.85, false).timeout
 	await _say(lines)
 	create_tween().tween_property(rain, "volume_db", RAIN_VOLUME, 0.55)
 	_set_sanity(-5)
@@ -219,7 +220,7 @@ func _show_lantern() -> void:
 	patrol.begin_patrol(PackedVector2Array(Layout.PATROL))
 	await _say(Lines.thoughts(Lines.LANTERN))
 	CaseJournal.record(&"figure")
-	_show_hint("Не попадитесь ему на глаза. С включённым фонарём он замечает вас издалека.", 6.0)
+	_show_hint("Фонарь выдаёт вас издалека. Вблизи он схватит вас даже в темноте.", 6.0)
 	_set_sanity(-10)
 	if sanity <= 0:
 		_recover(true)
@@ -274,7 +275,7 @@ func _recover(collapsed: bool) -> void:
 	sting.pitch_scale = 0.54 if collapsed else 0.71
 	sting.play()
 	await overlay.fade_to(1.0, 0.24 if collapsed else 0.17)
-	await get_tree().create_timer(0.47).timeout
+	await get_tree().create_timer(0.47, false).timeout
 	_place_player(checkpoint_position)
 	camera.reset_smoothing()
 	sanity = maxi(checkpoint_sanity - 10, 35)
@@ -287,14 +288,18 @@ func _recover(collapsed: bool) -> void:
 	if phase == Phase.PATROL:
 		patrol.begin_patrol(PackedVector2Array(Layout.PATROL), 2, Vector2.LEFT)
 	await overlay.fade_to(0.0, 0.60)
+	if collapsed:
+		await _say(Lines.thoughts(["Я потерял сознание. Теперь я снова там, откуда пришёл."]))
 	if phase == Phase.HIDE:
-		await _say(Lines.thoughts(["Он идёт. Скорее внутрь."]))
+		if not collapsed:
+			await _say(Lines.thoughts(["Он идёт. Скорее внутрь."]))
 		_begin_hide()
 		return
 
-	var thought: String = Lines.CAUGHT[respawn_count % Lines.CAUGHT.size()]
-	respawn_count += 1
-	await _say(Lines.thoughts([thought]))
+	if not collapsed:
+		var thought: String = Lines.CAUGHT[respawn_count % Lines.CAUGHT.size()]
+		respawn_count += 1
+		await _say(Lines.thoughts([thought]))
 	_set_busy(false)
 
 
@@ -351,7 +356,7 @@ func _say(lines: Array) -> void:
 func _set_sanity(change: int) -> void:
 	sanity = clampi(sanity + change, 0, 100)
 	meter.display_sanity(sanity)
-	var amount: float = [0.0, 1.0, 0.34, 0.0][meter.level]
+	var amount: float = [1.0, 1.0, 0.34, 0.0][meter.level]
 	pressure.set_shader_parameter("strain", amount)
 
 
@@ -422,7 +427,7 @@ func _add_ui() -> void:
 	add_child(overlay)
 	overlay.add_child(meter)
 	overlay.move_child(meter, overlay.black.get_index())
-	light_status = _label(Vector2(20, 82), Vector2(168, 26), 16)
+	light_status = _label(Vector2(20, 141), Vector2(168, 26), 16)
 	panel_hint = _label(Vector2.ZERO, Vector2(610, 56), 19)
 	panel_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	panel_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)

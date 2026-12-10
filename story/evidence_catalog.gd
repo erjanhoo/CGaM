@@ -3,6 +3,9 @@ extends RefCounted
 const ORDER: Array[StringName] = [&"whale", &"hospital_mark", &"hospital_register",
 	&"memory", &"wreck_wall", &"hospital_slip"]
 
+const CHAPTER_ORDER: Array[StringName] = [&"whale", &"wreck_wall", &"vessel_photo",
+	&"memory", &"vessel_map", &"vessel_ledger", &"vessel_boat", &"vessel_coat", &"vessel_report"]
+
 const CARDS := {
 	&"whale": {"kind": &"object", "title": "Деревянный кит", "detail": "Свежий надрез на брюшке"},
 	&"hospital_mark": {"kind": &"trace", "title": "Спираль в палате", "detail": "Спираль и цифры 07"},
@@ -10,6 +13,12 @@ const CARDS := {
 	&"memory": {"kind": &"memory", "title": "Стена кухни", "detail": "Детское воспоминание"},
 	&"wreck_wall": {"kind": &"trace", "title": "Знак в фюзеляже", "detail": "Узор под слоем краски"},
 	&"hospital_slip": {"kind": &"document", "title": "Пропуск из архива", "detail": "Палата 07 · 02:17"},
+	&"vessel_photo": {"kind": &"document", "title": "Снимок N417AR", "detail": "Знак до покраски"},
+	&"vessel_map": {"kind": &"memory", "title": "Маршрут со стены", "detail": "Завод, причал, пещера"},
+	&"vessel_ledger": {"kind": &"document", "title": "Журнал завода", "detail": "Сухой груз к Устью"},
+	&"vessel_boat": {"kind": &"object", "title": "Деревянная лодочка", "detail": "Красная полоса и буква J"},
+	&"vessel_coat": {"kind": &"object", "title": "Жёлтый плащ", "detail": "Плащ Лили на подушке"},
+	&"vessel_report": {"kind": &"document", "title": "Дело отца", "detail": "Траулер в Иннсмуте"},
 }
 
 const TYPES := {
@@ -37,6 +46,21 @@ const CONNECTIONS := {
 		"ink": Color("#a7bdae"), "route_offset": -15.0,
 		"title": "Палата 07",
 		"detail": "Номер палаты есть и на стене, и на пропуске. Хелен может помнить, зачем его записали.",
+	},
+	&"same_carving": {
+		"pair": [&"whale", &"vessel_photo"], "ink": Color("#dbac68"), "route_offset": 0.0,
+		"title": "Подпись из прошлого",
+		"detail": "Спираль на ките совпадает с узором на снимке N417AR. Кто-то поставил этот знак на игрушке уже после крушения.",
+	},
+	&"destination": {
+		"pair": [&"vessel_ledger", &"vessel_map"], "ink": Color("#a7bdae"), "route_offset": -10.0,
+		"title": "Путь к Устью",
+		"detail": "На стене был путь от завода к пещере. Журнал подтверждает, что «сухой груз» отправили в ту же сторону.",
+	},
+	&"two_toys": {
+		"pair": [&"whale", &"vessel_boat"], "ink": Color("#d6c09e"), "route_offset": 13.0,
+		"title": "Два отца, две игрушки",
+		"detail": "Мой отец вырезал для меня лодку, я для Лили — кита. Обе игрушки оказались у Ордена.",
 	},
 }
 

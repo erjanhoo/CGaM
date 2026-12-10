@@ -31,7 +31,7 @@ func _ready() -> void:
 	audio.bus = &"SFX"
 	audio.volume_db = -14.0
 	audio.play()
-	await get_tree().create_timer(0.85).timeout
+	await get_tree().create_timer(0.85, false).timeout
 
 	audio.stream = Rain
 	audio.volume_db = -31.0
@@ -43,7 +43,7 @@ func _ready() -> void:
 	CaseJournal.record(&"memory")
 	await overlay.fade_to(1.0, 0.45)
 	audio.stop()
-	await get_tree().create_timer(2.0).timeout
+	await get_tree().create_timer(2.0, false).timeout
 
 	await _show_card("ПСИХИАТРИЧЕСКАЯ БОЛЬНИЦА
 АМБРОУЗА", 3.0)
@@ -68,7 +68,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled()
-		_leave_credits(Save.HOSPITAL_SCENE)
+		_leave_credits(Save.VESSEL_SCENE)
 	elif event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_return_to_menu()

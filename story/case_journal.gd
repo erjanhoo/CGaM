@@ -67,7 +67,7 @@ func _on_scene_changed() -> void:
 		connections.clear()
 		return
 	var stage: StringName = Save.CHAPTER_SCENES.find_key(scene_path) if scene_path in Save.CHAPTER_SCENES.values() else &""
-	if stage == &"" or stage in Save.HOSPITAL_STAGES:
+	if stage == &"" or stage in Save.HOSPITAL_STAGES or stage in Save.VESSEL_STAGES:
 		# The hospital scene restores the specific checkpoint reached inside the building.
 		return
 	restore_checkpoint(Save.DAWN if stage == Save.COMPLETE else stage)
@@ -75,6 +75,8 @@ func _on_scene_changed() -> void:
 
 func restore_checkpoint(stage: StringName) -> void:
 	for reached: StringName in Save.STAGES:
+		if reached in Save.HOSPITAL_STAGES and stage not in Save.HOSPITAL_STAGES:
+			continue
 		for id in Notes.CHECKPOINT_ENTRIES.get(reached, []):
 			record(id)
 		if reached == stage:

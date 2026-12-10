@@ -1,0 +1,143 @@
+extends CanvasLayer
+
+const UI = preload("res://menu/interface_style.gd")
+const SAVE = preload("res://story/checkpoint_store.gd")
+const MENU := "res://menu/MainMenu.tscn"
+const STARTUP := "res://story/startup.tscn"
+
+var backdrop := ColorRect.new()
+var resume := Button.new()
+var shortcut := Button.new()
+var menu := Button.new()
+var title: Label
+var message: Label
+var confirm_menu := false
+var previous_focus: WeakRef
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	layer = 50
+	add_child(shortcut)
+	UI.button(shortcut, 15)
+	shortcut.text = "Esc  •  Пауза"
+	shortcut.focus_mode = Control.FOCUS_NONE
+	shortcut.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	shortcut.offset_left = -127.0
+	shortcut.offset_right = -20.0
+	shortcut.offset_top = -48.0
+	shortcut.offset_bottom = -18.0
+	shortcut.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	shortcut.pressed.connect(_pause)
+	shortcut.hide()
+
+	add_child(backdrop)
+	backdrop.color = Color("#07080cc9")
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var center := CenterContainer.new()
+	backdrop.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var panel := PanelContainer.new()
+	var frame := UI.frame(UI.SURFACE, UI.GOLD, 24.0)
+	frame.shadow_color = Color("#000000b0")
+	frame.shadow_size = 10
+	panel.add_theme_stylebox_override("panel", frame)
+	panel.custom_minimum_size.x = 294.0
+	center.add_child(panel)
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 16)
+	panel.add_child(layout)
+	title = UI.label("ПАУЗА", 27, UI.GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	layout.add_child(title)
+	message = UI.label("Продолжить с последнего сохранения можно из главного меню.", 16, UI.MUTED)
+	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	message.custom_minimum_size.x = 252.0
+	message.hide()
+	layout.add_child(message)
+	resume.text = "Продолжить  •  Esc"
+	UI.button(resume, 18)
+	resume.pressed.connect(_cancel_or_resume)
+	layout.add_child(resume)
+	menu.text = "Главное меню"
+	UI.button(menu, 18)
+	menu.pressed.connect(_leave_game)
+	layout.add_child(menu)
+	backdrop.hide()
+
+
+func _process(_delta: float) -> void:
+	var player = get_tree().get_first_node_in_group("player_joshua")
+	shortcut.visible = _can_pause() and is_instance_valid(player) and player.controls_enabled
+
+
+func _input(event: InputEvent) -> void:
+	if not event.is_action_pressed("ui_cancel"):
+		return
+	if backdrop.visible:
+		get_viewport().set_input_as_handled()
+		_cancel_or_resume()
+	elif _can_pause():
+		get_viewport().set_input_as_handled()
+		_pause()
+
+
+func _can_pause() -> bool:
+	var scene := get_tree().current_scene
+	if get_tree().paused or not is_instance_valid(scene):
+		return false
+	if scene.scene_file_path in [MENU, STARTUP]:
+		return false
+	if scene.scene_file_path == SAVE.VESSEL_SCENE and scene.get("stage") == SAVE.VESSEL_COMPLETE:
+		return false
+	return scene.scene_file_path != SAVE.ENDING_SCENE or scene.get("can_return") != true
+
+
+func _pause() -> void:
+	if not _can_pause():
+		return
+	var focus := get_viewport().gui_get_focus_owner()
+	previous_focus = weakref(focus) if focus != null else null
+	get_tree().paused = true
+	backdrop.show()
+	resume.grab_focus()
+
+
+func _resume() -> void:
+	backdrop.hide()
+	get_tree().paused = false
+	if previous_focus != null:
+		var focus := previous_focus.get_ref() as Control
+		if is_instance_valid(focus) and focus.is_visible_in_tree():
+			focus.grab_focus()
+	previous_focus = null
+
+
+func _cancel_or_resume() -> void:
+	if confirm_menu:
+		_set_confirm_menu(false)
+		resume.grab_focus()
+	else:
+		_resume()
+
+
+func _leave_game() -> void:
+	if not confirm_menu:
+		_set_confirm_menu(true)
+		resume.grab_focus()
+		return
+	var tree := get_tree()
+	if tree.change_scene_to_file(MENU) == OK:
+		_set_confirm_menu(false)
+		_resume()
+	else:
+		message.text = "Не удалось открыть главное меню."
+
+
+func _set_confirm_menu(value: bool) -> void:
+	confirm_menu = value
+	title.text = "ВЫЙТИ В МЕНЮ?" if value else "ПАУЗА"
+	message.text = "Прогресс после последнего автосохранения будет потерян."
+	message.visible = value
+	resume.text = "Отмена" if value else "Продолжить  •  Esc"
+	menu.text = "Выйти в меню" if value else "Главное меню"

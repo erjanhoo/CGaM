@@ -53,10 +53,35 @@ const ENTRIES := {
 		"По словам Хелен, ночью в коридоре звенели ключи. Она слышала, как кто-то сказал: «Он уже забрал папку»."],
 	&"asked_same_ward": ["Показание Хелен о палате 07",
 		"Хелен говорит, что номер на стене оставила сама. Однажды на двери сменили табличку, и она перестала узнавать свою комнату."],
+	&"vessel_call": ["Звонок из Амброуза",
+		"Медсестра Брандт говорит, что мама три ночи не спала, а теперь просит приехать и привезти Лилиного кита."],
+	&"vessel_order": ["Показание Хелен об Ордене",
+		"Хелен называет Орден Пробуждения Валкарона. По её словам, для обряда нужны женщина, которая войдёт в море, и семилетний ребёнок из обещанного рода. Она говорит, что отец ушёл, когда мне было одиннадцать дней."],
+	&"vessel_map": ["Маршрут со стены",
+		"Линии сложились в карту. Уотер-стрит, завод Халлорана, причал и пещера под утёсом. Не знаю, кто нанес рисунок."],
+	&"vessel_photo": ["Снимок N417AR",
+		"На оригинальном снимке кабины видна спираль, ещё открытая. В обломках на том же месте поверх узора лежала краска."],
+	&"vessel_transcript": ["Последняя передача",
+		"В записи диспетчера пилот N417AR говорит, что деревья встают. Сразу после этого связь оборвалась."],
+	&"vessel_report": ["Дело отца",
+		"Рапорт 1998 года. Отца видели в последний раз на траулере в Иннсмуте. Дальнейших поисков в деле нет."],
+	&"vessel_prints": ["Следы на Уотер-стрит",
+		"Маленькие сапоги. Следы обходят лужи и ведут к заводу Халлорана."],
+	&"vessel_ledger": ["Журнал завода",
+		"Шестеро из Провиденса. Двое отправлены к дубу. Последняя помета гласит: «Сухой груз — к Устью. Отец следом»."],
+	&"vessel_coat": ["Жёлтый плащ в соли",
+		"Плащ Лили лежал на подушке в сухой комнате. На полке сохранился след игрушки с килем."],
+	&"vessel_boat": ["Лодочка с красной полосой",
+		"На киле вырезана буква J. На мачте скол. Я узнал лодочку, которую когда-то вырезал для меня отец."],
+	&"vessel_question_spiral": ["Хелен о спирали в самолёте",
+		"По её словам, закрашивали уже вырезанный знак. Для людей Ордена спираль — имя."],
+	&"vessel_question_prints": ["Хелен об отпечатках",
+		"Мама не знает, кто оставил следы в салоне. Она уверена, что Лили забрали живой."],
 }
 
 const OPTIONAL_ENTRIES: Array[StringName] = [&"wreck_wall", &"wreck_prints", &"asked_wreck_wall",
-	&"asked_wreck_prints", &"asked_same_spiral", &"asked_same_time", &"asked_same_ward"]
+	&"asked_wreck_prints", &"asked_same_spiral", &"asked_same_time", &"asked_same_ward",
+	&"vessel_question_spiral", &"vessel_question_prints"]
 
 # Mandatory discoveries can be restored from the existing checkpoint, including older saves.
 const CHECKPOINT_ENTRIES := {
@@ -70,4 +95,11 @@ const CHECKPOINT_ENTRIES := {
 	Save.HOSPITAL_SPIRAL: [&"helen_visit"],
 	Save.HOSPITAL_ARCHIVE: [&"hospital_mark"],
 	Save.HOSPITAL_DONE: [&"hospital_slip"],
+	Save.VESSEL_ASYLUM: [&"vessel_call"],
+	Save.VESSEL_PARK: [&"vessel_order", &"vessel_map"],
+	Save.VESSEL_STREET: [&"vessel_photo", &"vessel_transcript", &"vessel_report"],
+	Save.VESSEL_CANNERY: [&"vessel_prints"],
+	Save.VESSEL_DRY: [&"vessel_ledger"],
+	Save.VESSEL_BRINE: [&"vessel_coat"],
+	Save.VESSEL_EBB: [&"vessel_boat"],
 }

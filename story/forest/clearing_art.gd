@@ -22,9 +22,33 @@ var gate_open := false:
 	set(value):
 		gate_open = value
 		queue_redraw()
+var foreground_only := false
+
+
+func bake_on(parent: Node2D) -> SubViewport:
+	var canvas := SubViewport.new()
+	canvas.size = Layout.SIZE / 2
+	canvas.disable_3d = true
+	canvas.transparent_bg = foreground_only
+	canvas.render_target_update_mode = SubViewport.UPDATE_ONCE
+	parent.add_child(canvas)
+	position = Vector2(canvas.size) * 0.5
+	scale = Vector2(0.5, 0.5)
+	canvas.add_child(self)
+	var layer := Sprite2D.new()
+	layer.texture = canvas.get_texture()
+	layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	layer.scale = Vector2(2, 2)
+	layer.z_index = 4 if foreground_only else -3
+	parent.add_child(layer)
+	return canvas
 
 
 func _draw() -> void:
+	if foreground_only:
+		_forest_edge()
+		_oak_crown()
+		return
 	_ground()
 	_forest_edge()
 	_draw_puddles()
@@ -111,11 +135,13 @@ func _forest_edge() -> void:
 		_tree(Vector2(x, -303 + rng.randi_range(-20, 19)), rng.randf_range(0.67, 1.37))
 	for i in 15:
 		var x := -602.0 + i * 86.0
-		_tree(Vector2(x, 359 + rng.randi_range(-24, 25)), rng.randf_range(0.86, 1.43))
+		_tree(Vector2(x, 359 + rng.randi_range(-24, 25)), rng.randf_range(0.86, 1.43), true)
 	for at: Vector2 in [Vector2(-581, -231), Vector2(-574, -123), Vector2(-605, -28),
 		Vector2(-577, 65), Vector2(-596, 181), Vector2(-570, 312), Vector2(565, -210),
 		Vector2(591, -105), Vector2(570, 199), Vector2(591, 259)]:
 		_tree(at, rng.randf_range(0.76, 1.35))
+	if foreground_only:
+		return
 	for at: Vector2 in [Vector2(-504, -111), Vector2(-324, -202), Vector2(-89, -193),
 		Vector2(213, -215), Vector2(345, -162), Vector2(-336, 250), Vector2(-176, 226),
 		Vector2(29, 259), Vector2(214, 249), Vector2(402, 157), Vector2(471, -96)]:
@@ -125,7 +151,13 @@ func _forest_edge() -> void:
 		_stone(at, rng.randf_range(0.55, 0.91))
 
 
-func _tree(at: Vector2, scale: float) -> void:
+func _tree(at: Vector2, scale: float, canopy_in_front := false) -> void:
+	if foreground_only:
+		if canopy_in_front:
+			draw_set_transform(at, 0.0, Vector2.ONE * scale)
+			_tree_crown()
+			draw_set_transform(Vector2.ZERO)
+		return
 	draw_set_transform(at, 0.0, Vector2.ONE * scale)
 	draw_colored_polygon(PackedVector2Array([Vector2(-38, 14), Vector2(-19, -3), Vector2(-11, -95),
 		Vector2(16, -102), Vector2(19, -1), Vector2(44, 10), Vector2(5, 22)]), Color("#222729"))
@@ -135,10 +167,15 @@ func _tree(at: Vector2, scale: float) -> void:
 		Vector2(5, -94)]), Color("#323633"), 5)
 	draw_line(Vector2(-6, -68), Vector2(-35, -88), Color("#313732"), 8)
 	draw_line(Vector2(10, -82), Vector2(37, -100), Color("#313732"), 9)
+	if not canopy_in_front:
+		_tree_crown()
+	draw_set_transform(Vector2.ZERO)
+
+
+func _tree_crown() -> void:
 	_foliage(Vector2(-23, -105), 0.87)
 	_foliage(Vector2(20, -116), 1.13)
 	_foliage(Vector2(-8, -126), 0.84)
-	draw_set_transform(Vector2.ZERO)
 
 
 func _foliage(at: Vector2, multiplier: float) -> void:
@@ -230,10 +267,6 @@ func _oak(at: Vector2) -> void:
 		var x := -60 + i * 9
 		var y := 16 - posmod(i * 11, 8)
 		draw_rect(Rect2(x, y, 8, 3), Color("#46513a"))
-	_foliage(Vector2(-76, -121), 1.25)
-	_foliage(Vector2(-26, -146), 1.55)
-	_foliage(Vector2(38, -147), 1.45)
-	_foliage(Vector2(73, -122), 1.24)
 	var sigil := PackedVector2Array([
 		Vector2(0, -20), Vector2(1, -24), Vector2(7, -25), Vector2(10, -20), Vector2(8, -14),
 		Vector2(2, -11), Vector2(-7, -15), Vector2(-9, -23), Vector2(-1, -29), Vector2(8, -30),
@@ -241,6 +274,15 @@ func _oak(at: Vector2) -> void:
 	])
 	draw_polyline(sigil, Color("#242126"), 5)
 	draw_polyline(sigil, Color("#b95a4c"), 2)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _oak_crown() -> void:
+	draw_set_transform(Layout.OAK)
+	_foliage(Vector2(-76, -121), 1.25)
+	_foliage(Vector2(-26, -146), 1.55)
+	_foliage(Vector2(38, -147), 1.45)
+	_foliage(Vector2(73, -122), 1.24)
 	draw_set_transform(Vector2.ZERO)
 
 func _car(at: Vector2, police: bool) -> void:

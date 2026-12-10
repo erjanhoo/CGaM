@@ -20,8 +20,10 @@ var transitioning := true
 
 func _ready() -> void:
 	Typography.add_art_label(artboard, "БЕЗУМИЕ", Rect2(982, 85, 567, 154), 96, Typography.GOLD)
-	_add_button("NewGame", "Новая игра", Rect2(1061, 332, 410, 76), _launch.bind(&""))
-	_add_button("Continue", "Глава II" if Save.latest() == Save.COMPLETE else "Продолжить", Rect2(1062, 422, 410, 77), _continue_game, true)
+	_add_button("NewGame", "Новая игра", Rect2(1061, 332, 410, 76), _new_game)
+	var resume_stage := Save.latest()
+	var resume_title := "Глава II" if resume_stage == Save.COMPLETE or resume_stage in Save.HOSPITAL_STAGES else "Продолжить"
+	_add_button("Continue", resume_title, Rect2(1062, 422, 410, 77), _continue_game, true)
 	_add_button("Settings", "Настройки", Rect2(1062, 512, 410, 77), _open_panel.bind(settings.open))
 	_add_button("About", "Об игре", Rect2(1063, 603, 410, 77), _open_panel.bind(about.open))
 	_add_button("Exit", "Выход", Rect2(1065, 694, 408, 77), _open_panel.bind(panel.show_exit))
@@ -33,9 +35,11 @@ func _ready() -> void:
 	panel.quit_confirmed.connect(_quit_game)
 	settings.controls_requested.connect(panel.show_controls)
 	_set_buttons_enabled(true)
+	panel.new_game_confirmed.connect(_launch.bind(&""))
 	# Keyboard focus begins on the action appropriate for the current save.
 	var default_button := buttons[0] if buttons[1].disabled else buttons[1]
 	default_button.grab_focus()
+	nocturne.finished.connect(nocturne.play)
 	nocturne.play()
 	await _fade_to(0.0, 0.40)
 	transitioning = false
@@ -104,6 +108,13 @@ func _continue_game() -> void:
 		buttons[0].grab_focus()
 
 
+func _new_game() -> void:
+	if Save.latest() == &"":
+		_launch(&"")
+	else:
+		_open_panel(panel.show_new_game)
+
+
 func _launch(checkpoint: StringName) -> void:
 	if transitioning:
 		return
@@ -112,13 +123,15 @@ func _launch(checkpoint: StringName) -> void:
 	await _fade_to(1.0, 0.36)
 	if checkpoint in [Save.AFTER_CALL, Save.APARTMENT]:
 		get_tree().root.set_meta(Save.SESSION_META, checkpoint)
-	var destination: String = Save.HOSPITAL_SCENE if checkpoint == Save.COMPLETE else Save.CHAPTER_SCENES.get(checkpoint, WORLD)
+	var starts_vessel := checkpoint == Save.COMPLETE or checkpoint in Save.HOSPITAL_STAGES
+	var destination: String = Save.VESSEL_SCENE if starts_vessel else Save.CHAPTER_SCENES.get(checkpoint, WORLD)
 	var error := get_tree().change_scene_to_file(destination)
 	if error != OK:
 		if get_tree().root.has_meta(Save.SESSION_META):
 			get_tree().root.remove_meta(Save.SESSION_META)
 		push_error("Could not open the game scene: %s" % error_string(error))
 		transitioning = false
+		panel.hide()
 		_restore_menu()
 		_fade_to(0.0, 0.22)
 

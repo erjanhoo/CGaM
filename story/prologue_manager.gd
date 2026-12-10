@@ -62,7 +62,7 @@ func _ready() -> void:
 
 func _start_prologue() -> void:
 	await get_tree().process_frame
-	await get_tree().create_timer(opening_black_seconds).timeout
+	await get_tree().create_timer(opening_black_seconds, false).timeout
 	if phase == Phase.PROLOGUE:
 		dialogue.begin(DialogueLines.PROLOGUE)
 		skip_button.show()
@@ -132,7 +132,7 @@ func _reveal_apartment(skipped := false) -> void:
 	phase = Phase.REVEAL
 	skip_button.hide()
 	door_close.play()
-	await get_tree().create_timer(0.3 if skipped else post_prologue_black_seconds).timeout
+	await get_tree().create_timer(0.3 if skipped else post_prologue_black_seconds, false).timeout
 
 	var title := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	var card_fade := 0.35 if skipped else title_fade_seconds
@@ -180,7 +180,7 @@ func _save_checkpoint(stage: StringName) -> void:
 
 
 func _ring_after_delay() -> void:
-	await get_tree().create_timer(ring_delay_seconds).timeout
+	await get_tree().create_timer(ring_delay_seconds, false).timeout
 	phase = Phase.RINGING
 	phone.start_ringing()
 	cue.configure(Rect2(phone.position + Vector2(-29, -19), Vector2(58, 38)), 4.0)

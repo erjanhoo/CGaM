@@ -13,6 +13,9 @@ const SPEAKER_COLORS := {
 	"Марина": Color("#e9aadb"),
 	"Лилит": Color("#a6dfbf"),
 	"Хелен": Color("#b7c9a3"),
+	"Брандт": Color("#b2bbeb"),
+	"Дана": Color("#edaa91"),
+	"Диспетчер": Color("#a1b9b6"),
 }
 const DEFAULT_SPEAKER_COLOR := Color("#e1e8f5")
 const DIALOGUE_IVORY := Color("#fff9ef")
@@ -83,6 +86,8 @@ func _ready() -> void:
 	skip_button.completed.connect(_skip_block)
 	skip_button.hide()
 	scroll.get_v_scroll_bar().changed.connect(_follow_latest_line)
+	transcript.minimum_size_changed.connect(_fit_manual_card, CONNECT_DEFERRED)
+	resized.connect(_fit_manual_card)
 	set_process(false)
 
 
@@ -106,9 +111,8 @@ func begin(dialogue: Array, phone_call: bool = false, field_dialogue: bool = fal
 
 	show()
 	_add_line()
-	skip_button.offset_top = card.offset_top - 37.0
-	skip_button.offset_bottom = card.offset_top - 7.0
 	skip_button.visible = manual and lines.size() > 1
+	_fit_manual_card()
 	set_process(true)
 
 
@@ -123,10 +127,6 @@ func cancel() -> void:
 func choose(captions: Array) -> void:
 	skip_button.hide()
 	_clear_rows()
-	if single_card:
-		var gap := transcript.get_theme_constant("separation")
-		var choice_height := captions.size() * CHOICE_HEIGHT + maxi(0, captions.size() - 1) * gap
-		card.offset_top = -minf(choice_height + 44.0, size.y * 0.65)
 	scroll.follow_focus = true
 	show()
 	card.show()
@@ -136,13 +136,14 @@ func choose(captions: Array) -> void:
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.add_theme_font_size_override("font_size", 24)
 		button.custom_minimum_size.y = CHOICE_HEIGHT
-		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.pressed.connect(_select_choice.bind(choice_buttons.size()))
 		choice_buttons.append(button)
 		transcript.add_child(button)
 	if not choice_buttons.is_empty():
 		choice_buttons[0].grab_focus.call_deferred()
-	_update_field_prompt("↑ ↓  Выбор     E  Подтвердить")
+	_fit_manual_card()
+	_update_field_prompt("↑ ↓  Выбор    " + ("E" if single_card else "Enter") + "  Подтвердить")
 
 
 func _select_choice(index: int) -> void:
@@ -277,6 +278,8 @@ func _add_line() -> void:
 	var speaker_color: Color = SPEAKER_COLORS.get(speaker.text, DEFAULT_SPEAKER_COLOR)
 	speaker.add_theme_color_override("font_color", speaker_color)
 	body = row.get_node("Body")
+	if single_card:
+		body.add_theme_font_size_override("font_size", 28)
 	body.add_theme_color_override("font_color", DIALOGUE_IVORY.lerp(speaker_color, 0.32))
 	if line.size() > 2 and line[2].get("thought", false):
 		body.add_theme_font_override("font", inner_voice_font)
@@ -299,8 +302,30 @@ func _add_line() -> void:
 
 
 func _update_field_prompt(caption: String) -> void:
-	field_prompt.visible = single_card and manual and not caption.is_empty()
+	field_prompt.visible = manual and (single_card or not choice_buttons.is_empty()) and not caption.is_empty()
 	field_prompt.text = caption
+	field_prompt.offset_top = card.offset_top - 25.0
+	field_prompt.offset_bottom = card.offset_top - 3.0
+
+
+func _fit_manual_card() -> void:
+	if not manual or not is_visible_in_tree():
+		return
+	var width_margin := 0.06 if size.x < 920.0 else 0.13
+	card.anchor_left = width_margin
+	card.anchor_right = 1.0 - width_margin
+	field_prompt.anchor_left = card.anchor_left
+	field_prompt.anchor_right = card.anchor_right
+	skip_button.anchor_left = card.anchor_left
+	skip_button.anchor_right = card.anchor_left
+	var choices := not choice_buttons.is_empty()
+	var preferred := transcript.get_combined_minimum_size().y + 38.0
+	var limit := size.y * (0.53 if choices else 0.41)
+	if not single_card and not choices:
+		preferred = 243.0
+	card.offset_top = -minf(maxf(118.0, preferred), limit)
+	skip_button.offset_top = card.offset_top - 37.0
+	skip_button.offset_bottom = card.offset_top - 7.0
 	field_prompt.offset_top = card.offset_top - 25.0
 	field_prompt.offset_bottom = card.offset_top - 3.0
 

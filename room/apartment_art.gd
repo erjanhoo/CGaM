@@ -8,6 +8,8 @@ const BOOK_TONES := [Color("#793f39"), Color("#3a4a5a"), Color("#5e6043"), Color
 const WALL := Color("#282a35")
 const INK := Color("#211d24")
 const BRASS := Color("#937251")
+const BOOKSHELF := Rect2(280, -270, 120, 245)
+const CASE_BOARD := Rect2(-130, -270, 178, 118)
 
 func _draw() -> void:
 	draw_wood_floor()
@@ -18,7 +20,6 @@ func _draw() -> void:
 	draw_empty_bottle()
 	draw_bookshelf()
 	_draw_case_board()
-	_draw_archive_crates()
 	draw_desk_lamp()
 	_draw_desk_tools()
 	draw_chair()
@@ -160,10 +161,9 @@ func draw_empty_bottle() -> void:
 
 # BOOKSHELF
 func draw_bookshelf() -> void:
-	var shelf = Rect2(280, -270, 120, 205)
-
-	draw_rect(shelf, Color("#2a1b18"))
-	draw_rect(shelf.grow(-7), Color("#68432e"))
+	draw_rect(Rect2(284, -263, 119, 241), INK)
+	draw_rect(BOOKSHELF, Color("#2a1b18"))
+	draw_rect(BOOKSHELF.grow(-7), Color("#68432e"))
 
 	for row in range(3):
 		var yy := -249 + row * 60
@@ -183,8 +183,18 @@ func draw_bookshelf() -> void:
 			draw_rect(Rect2(x + 3, bottom - 12, 5, 2), BRASS)
 			draw_rect(Rect2(x + 8, bottom - height, 2, height), color.darkened(0.35))
 
+	draw_rect(Rect2(287, -72, 106, 39), Color("#392822"))
+	draw_rect(Rect2(287, -72, 106, 4), Color("#805b43"))
+	for x in [290, 342]:
+		draw_rect(Rect2(x, -64, 48, 27), Color("#624838"))
+		draw_rect(Rect2(x + 2, -63, 44, 3), Color("#806149"))
+		draw_rect(Rect2(x + 16, -55, 15, 7), Color("#a08b69"))
+		draw_rect(Rect2(x + 19, -53, 9, 3), Color("#594c44"))
+	draw_rect(Rect2(284, -33, 112, 6), Color("#503629"))
+
+
 func _draw_case_board() -> void:
-	var board := Rect2(-130, -270, 178, 118)
+	var board := CASE_BOARD
 	draw_rect(Rect2(board.position + Vector2(4, 6), board.size), INK)
 	draw_rect(board, Color("#5e4236"))
 	draw_rect(board.grow(-4), Color("#8c6650"))
@@ -254,15 +264,6 @@ func _draw_desk_tools() -> void:
 	draw_circle(Vector2(-238, -160), 9, INK)
 	draw_circle(Vector2(-238, -160), 6, Color("#62706c"))
 	draw_rect(Rect2(-242, -164, 6, 2), Color("#8b9c95"))
-
-
-func _draw_archive_crates() -> void:
-	for x in [302, 353]:
-		draw_rect(Rect2(x + 4, -54, 48, 25), INK)
-		draw_rect(Rect2(x, -58, 47, 25), Color("#5e4b3d"))
-		draw_rect(Rect2(x + 2, -58, 43, 5), Color("#785d46"))
-		draw_rect(Rect2(x + 15, -48, 17, 8), Color("#a08b69"))
-		draw_rect(Rect2(x + 18, -46, 10, 3), Color("#594c44"))
 
 
 # The desk lamp is off in the present-day room.
