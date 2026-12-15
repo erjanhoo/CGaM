@@ -51,11 +51,8 @@ func _process(delta: float) -> void:
 		stride += moved
 		if stride >= 21.0:
 			stride = 0
-			for water: Vector3 in pools:
-				var uv := (foot - Vector2(water.x,water.y)) / Vector2(water.z * .85, 15)
-				if uv.length_squared() < 1:
-					ripples.append(Vector3(foot.x,foot.y,-time))
-					break
+			if Ground.in_pool(foot, pools):
+				ripples.append(Vector3(foot.x,foot.y,-time))
 	while not ripples.is_empty() and time - absf(ripples[0].z) > .72:
 		ripples.pop_front()
 	queue_redraw()

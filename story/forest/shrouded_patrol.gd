@@ -1,7 +1,7 @@
 extends AnimatedSprite2D
 
 const GLOW := preload("res://assets/lighting/lantern_light.png")
-const MUD_STEP := preload("res://assets/audio/gully_mud_step.wav")
+const Steps = preload("res://story/step_sounds.gd")
 const DETECTION := preload("res://assets/audio/gully_detection.wav")
 const HALF_CONE_DOT := 0.819152
 const SIGHT_DISTANCE := 216.0
@@ -25,6 +25,7 @@ var looping := true
 var active := false
 var look_time := 0.0
 var footsteps := AudioStreamPlayer2D.new()
+var gait := Steps.new()
 var alert := AudioStreamPlayer.new()
 
 
@@ -35,11 +36,10 @@ func _ready() -> void:
 	lantern.texture_scale = 1.88
 	lantern.energy = BASE_ENERGY
 	add_child(lantern)
-	footsteps.stream = MUD_STEP
 	footsteps.bus = &"World"
 	footsteps.max_distance = 380.0
 	footsteps.attenuation = 1.35
-	footsteps.volume_db = -12.0
+	footsteps.volume_db = -17.0
 	add_child(footsteps)
 	alert.stream = DETECTION
 	alert.bus = &"SFX"
@@ -184,5 +184,9 @@ func _play_pose(moving: bool) -> void:
 
 func _step_on_frame() -> void:
 	if is_visible_in_tree() and String(animation).begins_with("walk_") and frame in [1, 3]:
-		footsteps.pitch_scale = 0.92 if frame == 1 else 1.07
+		var surface := Steps.surface(get_parent(), global_position + Vector2(0, 30 * scale.y))
+		if surface == &"":
+			return
+		footsteps.stream = gait.next_clip(surface)
+		footsteps.pitch_scale = gait.rng.randf_range(.86, .93)
 		footsteps.play()

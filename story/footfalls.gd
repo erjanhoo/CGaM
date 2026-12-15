@@ -1,24 +1,17 @@
 extends Node2D
 
-# World-space prints measured from the feet, independent of animation speed.
-const WOOD = preload("res://assets/audio/boot_wood.wav")
-const METAL = preload("res://assets/audio/boot_metal.wav")
-const ROAD = preload("res://assets/audio/boot_gravel.wav")
-const MUD = preload("res://assets/audio/gully_mud_step.wav")
-const SURFACES := {
-	"res://world.tscn": WOOD, "res://story/police_station.tscn": WOOD,
-	"res://story/street/apartment_street.tscn": ROAD, "res://story/street/station_street.tscn": ROAD,
-	"res://story/forest/wreck.tscn": METAL, "res://story/forest/gully_bank.tscn": MUD,
-	"res://story/forest/gully_trail.tscn": MUD, "res://story/forest/hollow_oak.tscn": MUD,
-	"res://story/forest/dawn.tscn": MUD,
-}
+const Steps = preload("res://story/step_sounds.gd")
 const LIFETIME := 4.0
 @onready var player = get_parent()
 @onready var feet: CollisionShape2D = $"../CollisionShape2D"
-var boot := AudioStreamPlayer.new()
+@onready var sprite: AnimatedSprite2D = $"../Visual"
+@onready var scene := get_parent().get_parent()
+var sounds := Steps.new()
+var boots: Array[AudioStreamPlayer] = []
 var last := Vector2.ZERO
 var travelled := 0.0
-var side := 1
+var elapsed := 1.0
+var previous_frame := -1
 var steps: Array[Vector4] = []
 
 
@@ -26,17 +19,12 @@ func _ready() -> void:
 	top_level = true
 	global_transform = Transform2D.IDENTITY
 	z_index = -1
-	var scene: Node = player.get_parent()
-	while scene and not SURFACES.has(scene.scene_file_path):
-		scene = scene.get_parent()
-	if not scene:
-		set_physics_process(false)
-		boot.free()
-		return
-	boot.stream = SURFACES[scene.scene_file_path]
-	boot.bus = &"SFX"
-	boot.max_polyphony = 2
-	add_child(boot)
+	# Keep the previous sole's short decay intact when the next one lands.
+	for i in 2:
+		var boot := AudioStreamPlayer.new()
+		boot.bus = &"SFX"
+		add_child(boot)
+		boots.append(boot)
 	last = feet.global_position
 
 
@@ -50,21 +38,43 @@ func _physics_process(delta: float) -> void:
 	var pos := feet.global_position
 	var offset := pos - last
 	last = pos
-	if not player.controls_enabled or offset.length() > 25:
+	elapsed += delta
+	if not player.controls_enabled or not player.is_visible_in_tree() or offset.length() > 25:
 		travelled = 0
+		previous_frame = -1
 		return
 	if offset.is_zero_approx():
+		travelled = 0
+		previous_frame = sprite.frame
 		return
 	travelled += offset.length()
-	var stride := 44.0 if player.sprinting else 36.0
-	if travelled < stride:
+	# Both eight-frame gaits land twice. Check real displacement too, so pushing
+	# against a wall or switching direction cannot produce a flurry of hits.
+	var clip := String(sprite.animation)
+	var gait := clip.begins_with("walk_") or clip.begins_with("run_")
+	var landed := gait and sprite.frame != previous_frame and sprite.frame in [2, 6]
+	previous_frame = sprite.frame
+	var running: bool = player.sprinting
+	var stride := 47.0 if running else 39.0
+	if elapsed < (.16 if running else .20) or travelled < 7:
 		return
-	travelled -= stride
-	side *= -1
-	boot.volume_db = -17 if player.sprinting else -21
-	boot.pitch_scale = randf_range(0.92, 1.08)
+	# Raising or lowering the lantern temporarily replaces the gait animation.
+	if not landed and travelled < stride * (1.35 if gait else 1.0):
+		return
+	travelled = 0
+	elapsed = 0
+	var surface := Steps.surface(scene, pos)
+	if surface == &"":
+		return
+	var sample := sounds.next_clip(surface)
+	var boot := boots[0 if sounds.left else 1]
+	boot.stream = sample
+	var indoor := surface in [&"wood", &"tile", &"metal"]
+	boot.volume_db = (-24.0 if indoor else -22.0) + (2.0 if running else 0.0)
+	boot.pitch_scale = sounds.rng.randf_range(.96, 1.015) + (.025 if running else 0.0)
 	boot.play()
-	if boot.stream in [MUD, ROAD]:
+	if surface in [&"earth", &"sand", &"gravel"] or scene.scene_file_path.begins_with("res://story/street/"):
+		var side := 1 if sounds.left else -1
 		var stamp := pos + offset.normalized().orthogonal() * side * 6.0
 		steps.append(Vector4(stamp.x, stamp.y, offset.angle(), LIFETIME))
 		queue_redraw()

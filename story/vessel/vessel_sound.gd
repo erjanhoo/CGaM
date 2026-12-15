@@ -13,7 +13,7 @@ const SLUICE = preload("res://assets/audio/vessel/sluice.wav")
 const SIRENS = preload("res://assets/audio/vessel/sirens.wav")
 const BREATH = preload("res://assets/audio/vessel/close_breath.wav")
 const STATIC = preload("res://assets/audio/phone_line_static.wav")
-const FOOTSTEP = preload("res://assets/audio/gully_mud_step.wav")
+const FOOTSTEP = preload("res://assets/audio/steps/stone3.wav")
 const DETECTED = preload("res://assets/audio/gully_detection.wav")
 
 

@@ -24,6 +24,14 @@ const BANK_POOLS := [Vector3(-695,4,77), Vector3(196,87,48), Vector3(802,-22,64)
 	Vector3(577,118,53), Vector3(-466,99,62), Vector3(-90,-52,38)]
 
 
+static func in_pool(foot: Vector2, pools: Array) -> bool:
+	for pool: Vector3 in pools:
+		var uv := (foot - Vector2(pool.x, pool.y)) / Vector2(pool.z * .85, 15)
+		if uv.length_squared() < 1:
+			return true
+	return false
+
+
 static func tree(art: Node2D, base: Vector2, width: float, variant: int, flip: bool, tint: Color) -> void:
 	var height := width * (1.22 if variant == 2 else 1.02)
 	var origin := (base - Vector2(width * .5, height * .96)).round()
