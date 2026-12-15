@@ -2,9 +2,11 @@ extends Node2D
 
 const Layout = preload("res://story/street/street_layout.gd")
 const StreetArt = preload("res://story/street/street_art.gd")
+const HomeExterior = preload("res://story/street/home_exterior.gd")
 const Patrol = preload("res://story/street/patrol_officer.gd")
 const TravelOverlay = preload("res://story/street/travel_overlay.gd")
 const Cue = preload("res://story/interaction_cue.gd")
+const Manual = preload("res://story/manual_save.gd")
 const GLOW = preload("res://assets/lighting/lantern_light.png")
 const CLEARING := "res://story/forest/hollow_oak.tscn"
 const STATION_INTERIOR := "res://story/police_station.tscn"
@@ -20,41 +22,52 @@ var cue := Cue.new()
 var busy := true
 var patrols: Array[Node2D] = []
 var working_lights: Array[PointLight2D] = []
+var exterior: HomeExterior
 
 
 func _ready() -> void:
+	var manual := Manual.take(self, &"after_call")
+	player.set_controls_enabled(false)
+	player.facing = "down"
+	add_child(cue)
+	if station:
+		_setup_station()
+	else:
+		exterior = HomeExterior.new()
+		add_child(exterior)
+		exterior.setup(player, camera, cue)
+		_add_collision()
+	add_child(overlay)
+	overlay.hint.text = "Войдите в полицейский участок" if station else "Сядьте за руль"
+	overlay.hint.hide()
+	if not manual.is_empty():
+		Manual.place(player, manual)
+		if not station:
+			exterior.check_spawn(feet)
+	elif station:
+		player.hide()
+	camera.reset_smoothing()
+	await overlay.fade_to(0.0, 0.9)
+	if station and manual.is_empty():
+		await _get_out_of_car()
+	player.set_controls_enabled(true)
+	busy = false
+	overlay.hint.show()
+
+
+func _setup_station() -> void:
 	_add_street_art()
 	_add_collision()
 	_add_street_lamps()
-	if station:
-		_add_patrols()
-
-	player.set_controls_enabled(false)
+	_add_patrols()
 	player.scale = Vector2(0.62, 0.62)
-	player.position = (_interact_point() if station else Layout.APARTMENT_DOOR + Vector2(0, 42)) - feet.position * player.scale
-	add_child(cue)
-	if station:
-		cue.configure(Rect2(Layout.STATION_DOOR - Vector2(37, 68), Vector2(74, 70)), 2.0)
-	else:
-		cue.configure(Layout.car_rect(Layout.HOME_CAR), 11.0)
-	player.facing = "down"
+	player.position = _interact_point() - feet.position * player.scale
+	cue.configure(Rect2(Layout.STATION_DOOR - Vector2(37, 68), Vector2(74, 70)), 2.0)
 	camera.zoom = Vector2(1.08, 1.08)
 	camera.limit_left = -640
 	camera.limit_right = 640
 	camera.limit_top = -380
 	camera.limit_bottom = 322
-	camera.reset_smoothing()
-	add_child(overlay)
-	overlay.hint.text = "Войдите в полицейский участок" if station else "Подойдите к своей машине"
-	overlay.hint.hide()
-	if station:
-		player.hide()
-	await overlay.fade_to(0.0, 0.9)
-	if station:
-		await _get_out_of_car()
-	player.set_controls_enabled(true)
-	busy = false
-	overlay.hint.show()
 
 
 func _process(_delta: float) -> void:
@@ -74,7 +87,7 @@ func _near_target() -> bool:
 
 
 func _interact_point() -> Vector2:
-	return Layout.car(station) + Vector2(-14, 38)
+	return Layout.STATION_ARRIVAL_CAR + Vector2(-14, 38) if station else HomeExterior.DRIVER
 
 
 func _leave_street() -> void:
@@ -85,10 +98,7 @@ func _leave_street() -> void:
 	if station:
 		await overlay.fade_out_at_door()
 	else:
-		player.facing = "up"
-		var enter_car := create_tween()
-		enter_car.tween_property(player, "position", _interact_point() - feet.position * player.scale, 0.14)
-		await enter_car.finished
+		await exterior.enter_car()
 		await overlay.fade_to(1.0, 0.65)
 		player.hide()
 		await get_tree().create_timer(drive_seconds, false).timeout
@@ -96,6 +106,8 @@ func _leave_street() -> void:
 	var error := get_tree().change_scene_to_file(next)
 	if error != OK:
 		push_error("Street transition failed: %s" % error_string(error))
+		if not station:
+			exterior.resume_rain()
 		player.show()
 		await overlay.fade_to(0.0, 0.25)
 		overlay.hint.show()
@@ -134,22 +146,19 @@ func _add_street_art() -> void:
 func _add_collision() -> void:
 	var blocks := StaticBody2D.new()
 	add_child(blocks)
-	var area := Layout.BOUNDS
+	var area := Layout.BOUNDS if station else HomeExterior.WALKABLE
 	_block(blocks, Rect2(area.position - Vector2(36, 32), Vector2(area.size.x + 72, 32)))
 	_block(blocks, Rect2(Vector2(area.position.x - 32, area.end.y), Vector2(area.size.x + 64, 32)))
 	_block(blocks, Rect2(area.position - Vector2(32, 0), Vector2(32, area.size.y)))
 	_block(blocks, Rect2(Vector2(area.end.x, area.position.y), Vector2(32, area.size.y)))
-	_block(blocks, Layout.building(station))
-	_block(blocks, Layout.car_rect(Layout.car(station)))
-	if station:
-		for spot in Layout.STATION_CARS:
-			_block(blocks, Layout.car_rect(spot))
-	else:
-		_block(blocks, Rect2(205, -335, 285, 207))
-		_block(blocks, Layout.car_rect(Vector2(468, 130)))
 	if not station:
-		for x in [-507, 9, 555]:
-			_block(blocks, Rect2(x, -163, 62, 31))
+		for rect in HomeExterior.OBSTACLES:
+			_block(blocks, rect)
+		return
+	_block(blocks, Layout.STATION)
+	_block(blocks, Layout.car_rect(Layout.STATION_ARRIVAL_CAR))
+	for spot in Layout.STATION_CARS:
+		_block(blocks, Layout.car_rect(spot))
 	for pole in Layout.POWER:
 		_block(blocks, Rect2(pole - Vector2(6, 5), Vector2(12, 10)))
 	for info in Layout.LAMPS:

@@ -41,6 +41,8 @@ func create_collisions() -> void:
 	add_wall_collision(Rect2(-280, -95, 70, 50))
 	add_wall_collision(RoomArt.BOOKSHELF)
 	add_wall_collision(RoomArt.CASE_BOARD.grow_individual(0.0, 18.0, 0.0, 5.0))
+	for furniture: Rect2 in [RoomArt.SOFA, RoomArt.LOW_TABLE, RoomArt.FILE_BOXES]:
+		add_wall_collision(furniture)
 
 
 func add_room_wall(rect: Rect2) -> void:

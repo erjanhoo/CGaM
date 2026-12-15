@@ -3,9 +3,15 @@
 [ext_resource type="Script" uid="uid://dh3avnckt1woq" path="res://joshua_2d.gd" id="1_ujgg2"]
 [ext_resource type="SpriteFrames" path="res://assets/characters/joshua_frames.tres" id="2_frames"]
 [ext_resource type="Texture2D" path="res://assets/lighting/flashlight_cone.png" id="3_light"]
+[ext_resource type="Script" path="res://story/lantern_status.gd" id="4_status"]
+[ext_resource type="Script" path="res://story/footfalls.gd" id="6_steps"]
+[ext_resource type="Texture2D" path="res://assets/lighting/lantern_light.png" id="5_glass"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xrivr"]
 size = Vector2(34, 20)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_lantern_glass"]
+light_mode = 1
 
 [node name="joshua2D" type="CharacterBody2D" unique_id=1223126374]
 script = ExtResource("1_ujgg2")
@@ -31,3 +37,21 @@ shadow_enabled = true
 shadow_filter = 1
 texture = ExtResource("3_light")
 texture_scale = 1.55
+
+[node name="LanternGlass" type="Sprite2D" parent="LanternLight"]
+visible = false
+modulate = Color(1, 0.68, 0.29, 0.8)
+scale = Vector2(0.078125, 0.078125)
+material = SubResource("CanvasItemMaterial_lantern_glass")
+texture = ExtResource("5_glass")
+
+[node name="Footfalls" type="Node2D" parent="."]
+script = ExtResource("6_steps")
+
+[node name="FieldHUD" type="CanvasLayer" parent="."]
+layer = 8
+
+[node name="LanternStatus" type="Control" parent="FieldHUD"]
+visible = false
+mouse_filter = 2
+script = ExtResource("4_status")

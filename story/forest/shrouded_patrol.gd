@@ -75,6 +75,23 @@ func stop_patrol() -> void:
 	_play_pose(false)
 
 
+func capture_patrol() -> Dictionary:
+	return {"active": active, "route": route, "next": next_waypoint, "position": position,
+		"facing": facing, "looping": looping, "look_time": look_time}
+
+
+func restore_patrol(data: Dictionary) -> void:
+	if data.is_empty() or data.get("active") != true:
+		return
+	if not data.get("route") is PackedVector2Array or data.route.size() < 2:
+		return
+	var direction: Vector2 = data.get("facing", Vector2.RIGHT)
+	begin_patrol(data.route, 0, direction, data.get("looping") == true)
+	position = data.get("position", position)
+	next_waypoint = clampi(int(data.get("next", 0)), 0, route.size() - 1)
+	look_time = float(data.get("look_time", 0.0))
+
+
 func advance(delta: float) -> void:
 	if not active:
 		return

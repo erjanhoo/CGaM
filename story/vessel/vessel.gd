@@ -1,11 +1,17 @@
 extends Node2D
 
 const Save = preload("res://story/checkpoint_store.gd")
+const Manual = preload("res://story/manual_save.gd")
 const Layout = preload("res://story/vessel/vessel_layout.gd")
 const Lines = preload("res://story/vessel/vessel_lines.gd")
 const Art = preload("res://story/vessel/vessel_art.gd")
 const EndIllustration = preload("res://story/vessel/vessel_finale.gd")
+const Cinematics = preload("res://story/vessel/vessel_cinematics.gd")
 const Actions = preload("res://story/vessel/vessel_actions.gd")
+const Choices = preload("res://story/vessel/vessel_choices.gd")
+const Sound = preload("res://story/vessel/vessel_sound.gd")
+const AmuletHUD = preload("res://story/vessel/vessel_amulet.gd")
+const Perception = preload("res://story/forest/perception_audio.gd")
 const Threats = preload("res://story/vessel/vessel_threats.gd")
 const Overlay = preload("res://story/street/travel_overlay.gd")
 const Cue = preload("res://story/interaction_cue.gd")
@@ -15,7 +21,7 @@ const Room = preload("res://joshua_room.gd")
 const Glow = preload("res://assets/lighting/lantern_light.png")
 const HELEN = preload("res://story/characters/helen.tscn")
 const ERNIE = preload("res://story/characters/ernie.tscn")
-const Brandt = preload("res://story/vessel/brandt.gd")
+const Brandt = preload("res://story/vessel/brandt.tscn")
 const MARINA = preload("res://story/characters/marina.tscn")
 const LILITH = preload("res://story/characters/lilith.tscn")
 const CRIMSON = preload("res://story/vessel/crimson_coat.gdshader")
@@ -44,8 +50,11 @@ var holding := &""
 var hold_origin := Vector2.ZERO
 var objective := ""
 var gates: Dictionary = {}
+var pool_lights: Array[PointLight2D] = []
+var seal_light: PointLight2D
 var actors: Dictionary = {}
 var actions := Actions.new()
+var cinematics := Cinematics.new()
 var threats := Threats.new()
 var overlay := Overlay.new()
 var meter: Meter
@@ -54,6 +63,8 @@ var art: Art
 var grade: CanvasModulate
 var hold_bar: ProgressBar
 var phone: Node2D
+var amulet_indicator: AmuletHUD
+var hearing: Perception
 
 
 func _ready() -> void:
@@ -61,6 +72,9 @@ func _ready() -> void:
 	var arrival: Dictionary = get_tree().root.get_meta(Save.CHAPTER_ARRIVAL_META, {})
 	var previous: StringName = arrival.get("stage", saved.stage)
 	stage = previous if previous in Save.VESSEL_STAGES else Save.VESSEL_APARTMENT
+	var manual := Manual.take(self, stage)
+	var progress: Dictionary = manual.get("progress", {})
+	local = progress.get("local", {})
 	if previous in Save.VESSEL_STAGES:
 		var entered := Save.arrival_snapshot(get_tree(), stage)
 		if not entered.is_empty():
@@ -68,11 +82,15 @@ func _ready() -> void:
 		sanity = int(saved.get("sanity", 70))
 	var snapshot: Variant = saved.get("vessel", {})
 	state = Save.vessel_progress(stage, snapshot if previous in Save.VESSEL_STAGES else {})
+	var retry: Dictionary = state.get(&"retry", {})
+	var resuming_retry: bool = retry.get("stage") == stage
+	if resuming_retry and manual.is_empty():
+		local = retry.get("local", {}).duplicate(true)
 	if stage in [Save.VESSEL_HYDRO, Save.VESSEL_CANNERY, Save.VESSEL_PIER, Save.VESSEL_EBB] and sanity == 0:
 		sanity = 30
 	attitude = saved.get("ernie_first_call_attitude", "")
 	flask_drank = saved.get("flask_drank", false)
-	entry_sanity = sanity
+	entry_sanity = progress.get("entry_sanity", retry.get("entry_sanity", sanity) if resuming_retry else sanity)
 	CaseJournal.restore_checkpoint(stage)
 	add_child(overlay)
 	add_child(cue)
@@ -85,9 +103,28 @@ func _ready() -> void:
 	map = Layout.MAPS[stage]
 	spots = map.spots
 	actions.world = self
+	cinematics.world = self
 	_build()
 	_setup_hud()
+	hearing = Perception.new()
+	add_child(hearing)
+	hearing.attach(meter)
 	threats.setup(self)
+	if not manual.is_empty():
+		Manual.place(player, manual)
+		threats.restore_progress(progress.get("threats", {}))
+		_restore_stage()
+		await overlay.fade_to(0.0, 0.50)
+		actions.refresh()
+		set_busy(false)
+		return
+	if resuming_retry:
+		CaseJournal.restore_manual_notes(retry)
+		_restore_stage()
+		await overlay.fade_to(0.0, 0.75)
+		actions.refresh()
+		set_busy(false)
+		return
 	if stage == Save.VESSEL_APARTMENT and not state.has(&"recap_seen"):
 		await _card("ГЛАВА II\nСОСУД", 1.8)
 		for recap: String in Lines.RECAP:
@@ -98,6 +135,66 @@ func _ready() -> void:
 	await overlay.fade_to(0.0, 0.95)
 	await actions.start()
 	set_busy(false)
+
+
+func capture_manual_progress() -> Dictionary:
+	return {"local": local, "threats": threats.capture_progress(), "entry_sanity": entry_sanity}
+
+
+func _restore_stage() -> void:
+	match stage:
+		Save.VESSEL_APARTMENT:
+			if local.has(&"voicemail") and not local.has(&"call"):
+				if local.has(&"ringing"):
+					phone.start_ringing()
+				else:
+					actions.schedule_callback()
+		Save.VESSEL_ASYLUM:
+			for gate: StringName in gates:
+				if local.has(gate):
+					open_gate(gate)
+			if local.has(&"wing"):
+				grade.color = Threats.ASYLUM_EMERGENCY
+			if local.has(&"helen"):
+				actors[&"helen"].clear_story_pose()
+		Save.VESSEL_HYDRO:
+			if local.has(&"lamp"):
+				light_drain()
+			if local.has(&"amulet"):
+				threats.dismiss()
+		Save.VESSEL_HELEN:
+			art.reveal = local.has(&"helen_bone") and (sanity <= 33 or local.has(&"map"))
+			if local.has(&"ward_dark"):
+				set_work_lights(false)
+		Save.VESSEL_CANNERY:
+			set_seal_visible(sanity <= 33)
+		Save.VESSEL_BRINE:
+			actors[&"marina"].hide()
+	art.queue_redraw()
+
+
+func set_seal_visible(active: bool) -> void:
+	art.reveal = active
+	art.queue_redraw()
+	seal_light.visible = active
+
+
+func set_work_lights(active: bool) -> void:
+	for lamp in pool_lights:
+		lamp.enabled = active
+	grade.color = Threats.DARK_GRADE if active else Color("#242b35")
+
+
+func cut_asylum_power() -> void:
+	Sound.play(self, Sound.CUT, -12.0, &"SFX")
+	await overlay.fade_to(1.0, 0.20)
+	grade.color = Threats.ASYLUM_EMERGENCY
+	await get_tree().create_timer(3.0, false).timeout
+	await overlay.fade_to(0.0, 0.72)
+
+
+func light_drain() -> void:
+	_light(spots[&"drain"], 258, Color("#cbdcba"), 1.05)
 
 
 func _physics_process(delta: float) -> void:
@@ -202,6 +299,12 @@ func _cancel_hold() -> void:
 	hold_time = 0.0
 
 
+func set_vision(active: bool) -> void:
+	var child: Node2D = actors[&"vision"]
+	child.visible = active
+	hearing.set_underwater(active)
+
+
 func mark(id: StringName) -> void:
 	local[id] = true
 	art.queue_redraw()
@@ -221,6 +324,16 @@ func say(key: String) -> void:
 	await speak(Lines.BLOCKS[key])
 
 
+func branch(key: String) -> int:
+	var beat: Array = Choices.BRANCHES[key]
+	var answer := await choose(beat[1])
+	var reply := [beat[0], beat[2][answer]]
+	if beat.size() > 3:
+		reply.append(beat[3])
+	await speak([reply])
+	return answer
+
+
 func think(text_value: String) -> void:
 	await speak(Lines.thoughts(text_value))
 
@@ -235,11 +348,18 @@ func choose(options: Array) -> int:
 	return await dialogue.choice_selected
 
 
-func go(next: StringName, next_sanity := -1) -> bool:
+func go(next: StringName, next_sanity := -1, respawning := false) -> bool:
 	await overlay.fade_to(1.0, 0.9)
 	await get_tree().create_timer(0.36, false).timeout
 	var starting := sanity if next_sanity < 0 else next_sanity
-	var error := Save.enter_checkpoint(get_tree(), next, attitude, starting, flask_drank, state)
+	var arrival_state := state.duplicate(true)
+	if respawning:
+		arrival_state[&"retry"] = {"stage": stage, "local": local.duplicate(),
+			"entry_sanity": entry_sanity, "notes": CaseJournal.discovered.duplicate(),
+			"links": CaseJournal.connections.duplicate()}
+	else:
+		arrival_state.erase(&"retry")
+	var error := Save.enter_checkpoint(get_tree(), next, attitude, starting, flask_drank, arrival_state)
 	if error != OK:
 		await overlay.fade_to(0.0, 0.5)
 		push_warning("Failed to open the Chapter 2 scene: " + error_string(error))
@@ -248,9 +368,14 @@ func go(next: StringName, next_sanity := -1) -> bool:
 
 func caught(message: String) -> void:
 	set_busy(true)
+	Sound.play(self, Sound.DETECTED, -16.0, &"SFX")
 	await think(message)
-	var safe_sanity := maxi(entry_sanity, 40) if stage == Save.VESSEL_HYDRO else maxi(entry_sanity, 25)
-	if not await go(stage, safe_sanity):
+	var safe_sanity := maxi(entry_sanity - 10, 35)
+	match stage:
+		Save.VESSEL_HELEN: safe_sanity = 40
+		Save.VESSEL_DRY: safe_sanity = entry_sanity
+		Save.VESSEL_EBB: safe_sanity = 30
+	if not await go(stage, safe_sanity, true):
 		set_busy(false)
 
 
@@ -272,18 +397,27 @@ func show_end() -> void:
 	var credit := UI.label("Team ASTRA", 18, UI.MUTED)
 	credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(credit)
+	var next := Button.new()
+	next.text = "Глава III  ·  Зубы"
+	UI.button(next, 20)
+	content.add_child(next)
+	next.pressed.connect(func():
+		var carried := {"freed": state.has(&"dana_freed"), "whale": state.has(&"shown_whale")}
+		Save.enter_checkpoint(get_tree(), Save.TEETH, attitude, 60, flask_drank, carried))
 	var menu := Button.new()
 	menu.text = "Главное меню"
 	UI.button(menu, 20)
 	content.add_child(menu)
 	menu.pressed.connect(_return_to_menu)
-	menu.grab_focus()
+	next.grab_focus()
 
 
 func play_epilogue() -> void:
 	await overlay.fade_to(1.0, 1.25)
 	overlay.hint.hide()
 	meter.hide()
+	Sound.play(self, Sound.CAVE, -22.0)
+	Sound.play(self, Sound.FOOTSTEP, -20.0)
 	var layer := CanvasLayer.new()
 	layer.layer = 8
 	add_child(layer)
@@ -295,6 +429,8 @@ func play_epilogue() -> void:
 	await overlay.fade_to(0.0, 1.25)
 	await say("C2-15")
 	await overlay.fade_to(1.0, 0.7)
+	Sound.play(self, Sound.CAVE_SONG, -18.0, &"SFX")
+	await get_tree().create_timer(4.1, false).timeout
 	layer.queue_free()
 	await _card("НИЗКАЯ ВОДА · 1 НОЯБРЯ · 03:12\n25 ЧАСОВ", 2.7, 28)
 
@@ -327,6 +463,12 @@ func _setup_hud() -> void:
 	overlay.add_child(meter)
 	overlay.move_child(meter, overlay.black.get_index())
 	meter.display_sanity(sanity)
+	amulet_indicator = AmuletHUD.new()
+	amulet_indicator.position = Vector2(0, UI.SANITY_HEIGHT + UI.LANTERN_HEIGHT + 2.0 * UI.HUD_GAP)
+	amulet_indicator.size = Vector2(UI.HUD_WIDTH, 27)
+	amulet_indicator.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	meter.add_child(amulet_indicator)
+	amulet_indicator.visible = state.has(&"amulet")
 	hold_bar = ProgressBar.new()
 	overlay.add_child(hold_bar)
 	overlay.move_child(hold_bar, overlay.black.get_index())
@@ -368,7 +510,7 @@ func _build() -> void:
 	for block: Rect2 in map.get("blocks", []):
 		_solid(block)
 	for pool: Vector3 in map.get("pools", []):
-		_light(Vector2(pool.x, pool.y), pool.z * 2.2, Color("#b7c4ad"), 0.6)
+		pool_lights.append(_light(Vector2(pool.x, pool.y), pool.z * 2.2, Color("#b7c4ad"), 0.6))
 	var speed: float = map.get("speed", 1.0)
 	player.walk_speed *= speed
 	player.run_speed *= speed
@@ -390,13 +532,10 @@ func _build() -> void:
 		Save.VESSEL_ASYLUM:
 			gates[&"wing"] = _solid(Rect2(527, 277, 25, 101))
 			gates[&"ward"] = _solid(Rect2(1044, 277, 28, 103))
-			var nurse := Brandt.new()
-			nurse.position = spots[&"nurse"]
-			add_child(nurse)
-			actors[&"nurse"] = nurse
+			var nurse := actor(Brandt, spots[&"nurse"], &"nurse")
 			_solid(Rect2(nurse.position - Vector2(13, 4), Vector2(26, 12)))
 			var helen := actor(HELEN, spots[&"helen"], &"helen")
-			helen.play_story_pose(&"trace_up")
+			helen.play_story_pose(&"trace_right")
 		Save.VESSEL_HELEN:
 			actor(HELEN, spots[&"helen_bone"], &"helen_bone")
 		Save.VESSEL_PARK:
@@ -404,9 +543,12 @@ func _build() -> void:
 			_light(Vector2(442, 283), 318, Color("#ffe2a6"), 0.65)
 		Save.VESSEL_HYDRO:
 			var vision := crimson_lilith(spots[&"tub"] + Vector2(0, 23))
+			vision.modulate = Color("#dadcffee")
 			actors[&"vision"] = vision
 			vision.hide()
 		Save.VESSEL_CANNERY:
+			seal_light = _light(Vector2(1129, 146), 138.0, Color("#e45979"), 0.62)
+			seal_light.hide()
 			var hum := AudioStreamPlayer2D.new()
 			hum.stream = HUM
 			hum.volume_db = -23.0
@@ -417,8 +559,8 @@ func _build() -> void:
 			add_child(hum)
 			hum.play()
 		Save.VESSEL_BRINE:
-			var marina := actor(MARINA, Vector2(445, 288))
-			marina.modulate = Color("#a7c6c5d7")
+			var marina := actor(MARINA, Vector2(445, 318))
+			marina.modulate = Color("#a7c6c500")
 			marina.play_story_pose(&"float_down")
 			actors[&"marina"] = marina
 			_light(Vector2(445, 260), 272, Color("#a1dee3"), 0.68)

@@ -28,6 +28,19 @@ func configure(rect: Rect2, corner: float = 0.0, caption_below := false, prompt 
 	queue_redraw()
 
 
+func clear_player(feet: Vector2, top_limit := -INF) -> void:
+	if not visible or border.is_empty():
+		return
+	var baseline := border[0].y - 12.0
+	if absf(caption_at.x - feet.x) < 78.0:
+		baseline = minf(baseline, floorf(feet.y) - 87.0)
+	if baseline < top_limit:
+		baseline = maxf(border[3].y + 26, feet.y + 28)
+	if caption_at.y != baseline:
+		caption_at.y = baseline
+		queue_redraw()
+
+
 func _draw() -> void:
 	if border.is_empty():
 		return

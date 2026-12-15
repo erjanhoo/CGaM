@@ -1,6 +1,7 @@
 extends Node2D
 
 const Save = preload("res://story/checkpoint_store.gd")
+const Manual = preload("res://story/manual_save.gd")
 const Layout = preload("res://story/hospital/hospital_layout.gd")
 const Lines = preload("res://story/hospital/hospital_lines.gd")
 const Art = preload("res://story/hospital/hospital_art.gd")
@@ -44,6 +45,7 @@ func _ready() -> void:
 	var stepped_into_hospital := saved_stage not in Save.HOSPITAL_STAGES
 	if not stepped_into_hospital:
 		stage = saved_stage
+	var manual := Manual.take(self, stage)
 	CaseJournal.restore_checkpoint(stage)
 	_build_room()
 	add_child(overlay)
@@ -54,12 +56,13 @@ func _ready() -> void:
 	player.position = ground - foot.position * player.scale
 	player.facing = "up"
 	helen.position = Layout.HELEN_AT
-	helen.play_story_pose(&"trace_up")
+	helen.play_story_pose(&"trace_right")
 	camera.limit_left = int(Layout.ROOM.position.x)
 	camera.limit_top = int(Layout.ROOM.position.y) - 64
 	camera.limit_right = int(Layout.ROOM.end.x)
 	camera.limit_bottom = int(Layout.ROOM.end.y)
 	camera.reset_smoothing()
+	Manual.place(player, manual)
 	_lock(true)
 	room_tone.play()
 	if stepped_into_hospital:
@@ -151,7 +154,7 @@ func _talk_to_helen() -> void:
 	dialogue.choose(Lines.OPTIONS)
 	var choice: int = await dialogue.choice_selected
 	await _say([Lines.REPLIES[choice]] + Lines.HELEN_END)
-	helen.play_story_pose(&"trace_up")
+	helen.play_story_pose(&"trace_right")
 	_advance(Save.HOSPITAL_SPIRAL, &"helen_visit")
 
 
@@ -181,7 +184,7 @@ func _follow_up() -> void:
 		var selected: Dictionary = questions[choice]
 		await _say(selected.lines)
 		CaseJournal.record_optional(selected.note)
-	helen.play_story_pose(&"trace_up")
+	helen.play_story_pose(&"trace_right")
 
 
 func _say(lines: Array) -> void:

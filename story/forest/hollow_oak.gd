@@ -3,8 +3,9 @@ extends Node2D
 const Layout = preload("res://story/forest/clearing_layout.gd")
 const Art = preload("res://story/forest/clearing_art.gd")
 const Lines = preload("res://story/forest/clearing_lines.gd")
-const Weather = preload("res://story/forest/forest_weather.gdshader")
+const Weather = preload("res://story/street/street_rain.gdshader")
 const Save = preload("res://story/checkpoint_store.gd")
+const Manual = preload("res://story/manual_save.gd")
 const Cue = preload("res://story/interaction_cue.gd")
 const Overlay = preload("res://story/street/travel_overlay.gd")
 const Meter = preload("res://story/forest/sanity_meter.gd")
@@ -16,7 +17,6 @@ const Chime = preload("res://assets/audio/reconstruction_chime.wav")
 const Perception = preload("res://story/forest/perception_audio.gd")
 const RAIN_VOLUME := -23.0
 const REACH := 57.0
-const GATE_APPROACH := Rect2(423, -31, 122, 120)
 
 @onready var player = $Joshua
 @onready var feet: CollisionShape2D = $Joshua/CollisionShape2D
@@ -33,6 +33,7 @@ var red_beacon: PointLight2D
 var blue_beacon: PointLight2D
 var personal: PointLight2D
 var inspected: Dictionary = {}
+var checked_props: Dictionary = {}
 var briefing_done := false
 var flask_done := false
 var flask_drank := false
@@ -42,7 +43,8 @@ var sanity := 70
 var attitude := ""
 var gate_open := false
 var gate_blocker: CollisionShape2D
-var background_canvas: SubViewport
+var weather := ShaderMaterial.new()
+var elapsed := 0.0
 var clearing_art: Art
 var target: StringName = &""
 var beacon_phase := 0.0
@@ -50,8 +52,10 @@ var chime := AudioStreamPlayer.new()
 
 
 func _ready() -> void:
+	add_child(preload("res://story/forest/woodland_motion.gd").new())
 	var root := get_tree().root
 	var previous := Save.latest_snapshot()
+	var manual := Manual.take(self, Save.CLEARING)
 	ernie.set_patrol_paused(true)
 	attitude = root.get_meta(Save.CALL_ATTITUDE_META, previous.get("ernie_first_call_attitude", ""))
 	if root.has_meta(Save.CALL_ATTITUDE_META):
@@ -60,6 +64,9 @@ func _ready() -> void:
 		var error := Save.save_checkpoint(Save.CLEARING, attitude)
 		if error != OK:
 			push_warning("Could not save Hollow Oak checkpoint: " + error_string(error))
+	if not manual.is_empty():
+		sanity = previous.get("sanity", 70)
+		flask_drank = previous.get("flask_drank", false)
 	_add_background()
 	_add_lighting()
 	_add_boundaries()
@@ -78,11 +85,13 @@ func _ready() -> void:
 	player.facing = "up"
 	player.set_controls_enabled(false)
 	var camera: Camera2D = $Joshua/Camera2D
-	camera.zoom = Vector2(1.12, 1.12)
-	camera.limit_left = -624
-	camera.limit_top = -360
-	camera.limit_right = 624
-	camera.limit_bottom = 360
+	if not manual.is_empty():
+		Manual.place(player, manual)
+		Layout.check_position(player, feet, Rect2() if gate_open else Layout.GATE_BLOCK, Layout.SPAWN)
+		clearing_art.pack_open = inspected.has(&"map")
+		if gate_open:
+			gate_blocker.set_deferred("disabled", true)
+			clearing_art.gate_open = true
 	camera.reset_smoothing()
 	chime.stream = Chime
 	chime.bus = &"SFX"
@@ -93,18 +102,21 @@ func _ready() -> void:
 	rain.play()
 	_sync_objective()
 	await overlay.fade_to(0.0, 0.9)
-	await dialogue_line(Lines.ARRIVAL)
+	if manual.is_empty():
+		await dialogue_line(Lines.ARRIVAL)
 	_set_busy(false)
 
 
 func _process(delta: float) -> void:
+	elapsed += delta
+	weather.set_shader_parameter("seconds", elapsed)
 	beacon_phase = fposmod(beacon_phase + delta, 1.2)
 	var pulse := cos(beacon_phase / 1.2 * TAU)
 	red_beacon.energy = 0.12 + 0.78 * pow(maxf(pulse, 0.0), 2.0)
 	blue_beacon.energy = 0.12 + 0.72 * pow(maxf(-pulse, 0.0), 2.0)
 	personal.visible = not player.lantern_light.enabled
 	if not busy and scene_reconstructed:
-		if not gate_open and GATE_APPROACH.has_point(feet.global_position):
+		if not gate_open and Layout.GATE_APPROACH.has_point(feet.global_position):
 			_gate_conversation()
 			return
 		if gate_open and Layout.GATE_EXIT.has_point(feet.global_position):
@@ -117,20 +129,22 @@ func _process(delta: float) -> void:
 		ernie.material = ernie_outline if target == &"ernie" else null
 		if cue.visible:
 			cue.show_border = target != &"ernie"
-			cue.configure(_target_rect(target), 6.0)
-	elif target == &"ernie":
-		cue.configure(_target_rect(target), 6.0)
+			Art.place_prompt(cue, _target_rect(target), feet.global_position)
+	else:
+		cue.clear_player(feet.global_position, -316.0)
 
 
 func _nearest() -> StringName:
 	var nearest: StringName = &""
 	var best := REACH * REACH
 	for id: StringName in Layout.TARGETS:
+		if inspected.has(id) or checked_props.has(id) or (id == &"ernie" and briefing_done and not _can_offer_flask()):
+			continue
 		if id == &"gate" and gate_open:
 			continue
 		var rect := _target_rect(id)
 		var offset := rect.get_center() - feet.global_position
-		var point := feet.global_position.clamp(rect.position, rect.end)
+		var point := Layout.closest_point(id, rect, feet.global_position)
 		var distance := feet.global_position.distance_squared_to(point)
 		if distance < best and (offset.length_squared() < 100.0 or offset.normalized().dot(_facing_vector()) > 0.12):
 			nearest = id
@@ -172,13 +186,16 @@ func _interact(id: StringName) -> void:
 			await dialogue_line(Lines.thoughts(["Рано. Я ещё не закончил здесь."]))
 		&"sedan":
 			await dialogue_line(Lines.thoughts(["Бутылка под сиденьем. Подождёт."]))
+			checked_props[id] = true
 		&"cruiser":
-			await dialogue_line(Lines.thoughts(["Рация включена. Одни помехи. Никто их не вызывает."]))
+			await dialogue_line(Lines.thoughts(["По рации одни помехи."]))
+			checked_props[id] = true
 		&"tape":
 			await dialogue_line(Lines.thoughts(["Эрни сам натянул ленту. Как всегда, криво."]))
+			checked_props[id] = true
 		_:
 			if not briefing_done:
-				await dialogue_line(Lines.thoughts(["Сначала Эрни. Это его место преступления."]))
+				await dialogue_line(Lines.thoughts(["Сначала узнаю у Эрни, что случилось."]))
 			else:
 				await _inspect_clue(id)
 	_set_busy(false)
@@ -193,7 +210,7 @@ func _talk_to_ernie() -> void:
 		var reply := "Овраг, говоришь? Джош, давай без геройства." if scene_reconstructed else "Не на меня смотри, Джош. На них."
 		await dialogue_line([["Эрни", reply]])
 		return
-	var opening := [["Эрни", Lines.greeting(attitude)], ["Джошуа", "Сам не был уверен."]]
+	var opening := Lines.greeting(attitude)
 	await dialogue_line(opening + Lines.BRIEFING)
 	dialogue.choose(Lines.BRIEF_OPTIONS)
 	var selected: int = await dialogue.choice_selected
@@ -225,9 +242,6 @@ func _offer_flask() -> void:
 
 func _inspect_clue(id: StringName) -> void:
 	var clue: Dictionary = Lines.CLUES[id]
-	if inspected.has(id):
-		await dialogue_line(Lines.thoughts([clue.repeat]))
-		return
 
 	var inspection: Array = Lines.thoughts(clue.lines)
 	if meter.level < 3 and clue.has("shaken"):
@@ -243,10 +257,12 @@ func _inspect_clue(id: StringName) -> void:
 
 	var had_offer := _can_offer_flask()
 	inspected[id] = true
+	if id == &"map":
+		clearing_art.pack_open = true
 	CaseJournal.record(id)
 	_change_sanity(clue.sanity)
 	if not had_offer and _can_offer_flask():
-		await dialogue_line([["Эрни", "Джош. Подойди на секунду."]])
+		await dialogue_line([["Эрни", "Джош, подойди на минутку."]])
 	_sync_objective()
 	if inspected.size() == Lines.CLUES.size():
 		await _reconstruct()
@@ -280,7 +296,6 @@ func _gate_conversation() -> void:
 	gate_open = true
 	gate_blocker.set_deferred("disabled", true)
 	clearing_art.gate_open = true
-	background_canvas.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 	var snap := AudioStreamPlayer2D.new()
 	snap.stream = BranchSnap
@@ -341,19 +356,16 @@ func _sync_objective() -> void:
 
 func _add_background() -> void:
 	clearing_art = Art.new()
-	background_canvas = clearing_art.bake_on(self)
-	var canopy := Art.new()
-	canopy.foreground_only = true
-	canopy.bake_on(self)
+	add_child(clearing_art)
 
 
 func _add_lighting() -> void:
-	var headlight := Layout.CRUISER + Vector2(65, 3)
-	_light(self, headlight + Vector2(0, -14), Cone, 3.7, 0.84, Color("#e3ddc7")).rotation = -0.13
-	_light(self, headlight + Vector2(0, 15), Cone, 4.1, 0.92, Color("#ebddc3")).rotation = 0.40
+	var headlight := Layout.CRUISER + Vector2(98, 0)
+	_light(self, headlight + Vector2(0, -22), Cone, 4.2, 0.54, Color("#d7deed")).rotation = -0.13
+	_light(self, headlight + Vector2(0, 22), Cone, 4.4, 0.57, Color("#eedfc6")).rotation = 0.40
 	_light(self, Vector2(135, -27), Glow, 2.6, 0.33, Color("#b4c5d2"))
-	red_beacon = _light(self, Layout.CRUISER + Vector2(-8, -8), Glow, 1.75, 0.50, Color("#db625e"))
-	blue_beacon = _light(self, Layout.CRUISER + Vector2(-8, 8), Glow, 1.75, 0.50, Color("#6b85d3"))
+	red_beacon = _light(self, Layout.CRUISER + Vector2(0, -17), Glow, 1.75, 0.50, Color("#db625e"))
+	blue_beacon = _light(self, Layout.CRUISER + Vector2(0, 17), Glow, 1.75, 0.50, Color("#6b85d3"))
 	personal = _light(player, Vector2(0, 30), Glow, 0.48, 0.35, Color("#cad3d3"))
 
 
@@ -376,8 +388,10 @@ func _add_boundaries() -> void:
 	gate_blocker = _add_collision_rect(solid, Layout.GATE_BLOCK)
 	var trunk := LightOccluder2D.new()
 	var polygon := OccluderPolygon2D.new()
-	polygon.polygon = PackedVector2Array([Vector2(101, -166), Vector2(151, -164),
-		Vector2(154, -134), Vector2(105, -139)])
+	var trunk_rect := Layout.TRUNK
+	polygon.polygon = PackedVector2Array([trunk_rect.position,
+		Vector2(trunk_rect.end.x, trunk_rect.position.y), trunk_rect.end,
+		Vector2(trunk_rect.position.x, trunk_rect.end.y)])
 	trunk.occluder = polygon
 	add_child(trunk)
 
@@ -398,11 +412,13 @@ func _add_weather() -> void:
 	add_child(layer)
 	var rain_overlay := ColorRect.new()
 	rain_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var material_weather := ShaderMaterial.new()
-	material_weather.shader = Weather
-	rain_overlay.material = material_weather
-	layer.add_child(rain_overlay)
-	rain_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	weather.shader = Weather
+	weather.set_shader_parameter("clearing", true)
+	rain_overlay.material = weather
+	rain_overlay.size = Vector2(Layout.SIZE)
+	rain_overlay.position = -rain_overlay.size / 2
+	rain_overlay.z_index = 3
+	add_child(rain_overlay)
 	mist.color = Color(0.68, 0.75, 0.77, 0.0)
 	mist.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(mist)

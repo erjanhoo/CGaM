@@ -13,6 +13,7 @@ enum LanternState { LOWERED, RAISING, RAISED, LOWERING }
 
 @onready var sprite: AnimatedSprite2D = $Visual
 @onready var lantern_light: PointLight2D = $LanternLight
+@onready var lantern_glass: Sprite2D = $LanternLight/LanternGlass
 @onready var lantern_base_energy: float = lantern_light.energy
 
 const BEAM_ROTATION := {"right": 0.0, "down": PI * 0.5, "left": PI, "up": -PI * 0.5}
@@ -41,6 +42,13 @@ func set_controls_enabled(enabled: bool) -> void:
 	if not enabled:
 		velocity = Vector2.ZERO
 		_update_animation()
+
+
+func restore_lantern(raised: bool) -> void:
+	lantern_state = LanternState.RAISED if raised else LanternState.LOWERED
+	lantern_fade = 1.0 if raised else 0.0
+	_update_animation()
+	_update_lantern(0.0)
 
 
 func _physics_process(delta: float) -> void:
@@ -148,10 +156,12 @@ func _update_lantern(delta: float) -> void:
 				lantern_state = LanternState.LOWERED
 
 	lantern_light.enabled = lantern_fade > 0.0
+	lantern_glass.visible = lantern_light.enabled
 	if lantern_light.enabled:
 		flicker_phase = fposmod(flicker_phase + delta, TAU * 2.0)
 		var flicker := 0.65 * sin(flicker_phase * 5.0) + 0.35 * sin(flicker_phase * 8.5)
 		lantern_light.energy = lantern_base_energy * lantern_fade * (1.0 + flicker_strength * flicker)
+		lantern_glass.modulate.a = 0.82 * lantern_fade * (1.0 + flicker_strength * flicker)
 		_place_lantern()
 
 

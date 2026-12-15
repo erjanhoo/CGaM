@@ -18,9 +18,19 @@ var volume_controls: Array[HSlider] = []
 var navigation: Array[Control] = []
 var mode_value: Label
 var resolution_value: Label
+var obscure_left := false
 
 
 func _ready() -> void:
+	if obscure_left:
+		# The title screen supplies its own left panel. Paused gameplay uses a dim backdrop.
+		var dim := ColorRect.new()
+		dim.color = Color("#0e1015db")
+		dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(dim)
+		move_child(dim, 0)
+		dim.anchor_right = 0.515
+		dim.anchor_bottom = 1.0
 	Typography.add_art_label(self, "НАСТРОЙКИ", Rect2(975, 45, 562, 90), 69, Typography.GOLD)
 	var labels := ["Общая громкость", "Громкость музыки", "Громкость эффектов", "Режим экрана", "Разрешение", "Язык"]
 	for index in labels.size():
@@ -57,6 +67,8 @@ func _ready() -> void:
 
 func open() -> void:
 	_sync_display()
+	for i in volume_controls.size():
+		volume_controls[i].value = SoundMix.levels[SoundMix.CHANNELS[i]]
 	show()
 	volume_controls[0].grab_focus()
 
@@ -90,9 +102,16 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if access_overlay.visible:
 		get_viewport().set_input_as_handled()
-		_close_access()
+		go_back()
 	elif get_viewport().gui_get_focus_owner() in navigation:
 		get_viewport().set_input_as_handled()
+		go_back()
+
+
+func go_back() -> void:
+	if access_overlay.visible:
+		_close_access()
+	else:
 		_close()
 
 

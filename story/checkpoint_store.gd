@@ -25,6 +25,8 @@ const VESSEL_BRINE := &"vessel_brine"
 const VESSEL_PIER := &"vessel_pier"
 const VESSEL_EBB := &"vessel_ebb"
 const VESSEL_COMPLETE := &"vessel_complete"
+const TEETH := &"teeth"
+const TEETH_SCENE := "res://story/teeth/teeth.tscn"
 const FOREST_OBJECTIVE := "go_to_hollow_oak"
 const CHAPTER_SCENE := "res://story/forest/hollow_oak.tscn"
 const TRAIL_SCENE := "res://story/forest/gully_trail.tscn"
@@ -38,6 +40,7 @@ const HOSPITAL_STAGES := [HOSPITAL, HOSPITAL_WARD, HOSPITAL_SPIRAL, HOSPITAL_ARC
 const VESSEL_STAGES := [VESSEL_APARTMENT, VESSEL_ASYLUM, VESSEL_HYDRO, VESSEL_HELEN, VESSEL_PARK,
 	VESSEL_STREET, VESSEL_CANNERY, VESSEL_DRY, VESSEL_BRINE, VESSEL_PIER, VESSEL_EBB, VESSEL_COMPLETE]
 const CHAPTER_SCENES := {
+	TEETH: TEETH_SCENE,
 	CLEARING: CHAPTER_SCENE, TRAIL: TRAIL_SCENE, WRECK: WRECK_SCENE, BANK: BANK_SCENE,
 	DAWN: DAWN_SCENE, COMPLETE: ENDING_SCENE,
 	HOSPITAL: HOSPITAL_SCENE, HOSPITAL_WARD: HOSPITAL_SCENE, HOSPITAL_SPIRAL: HOSPITAL_SCENE,
@@ -48,7 +51,7 @@ const CHAPTER_SCENES := {
 	VESSEL_PIER: VESSEL_SCENE, VESSEL_EBB: VESSEL_SCENE, VESSEL_COMPLETE: VESSEL_SCENE,
 }
 const STAGES := [APARTMENT, AFTER_CALL, CLEARING, TRAIL, WRECK, BANK, DAWN, COMPLETE,
-	HOSPITAL, HOSPITAL_WARD, HOSPITAL_SPIRAL, HOSPITAL_ARCHIVE, HOSPITAL_DONE] + VESSEL_STAGES
+	HOSPITAL, HOSPITAL_WARD, HOSPITAL_SPIRAL, HOSPITAL_ARCHIVE, HOSPITAL_DONE] + VESSEL_STAGES + [TEETH]
 const DEFAULT_SANITY := {CLEARING: 70, TRAIL: 60, WRECK: 25, BANK: 25, DAWN: 25, COMPLETE: 50}
 const ATTITUDES := ["curious", "professional", "hostile"]
 const VERSION := 1
@@ -99,7 +102,7 @@ static func arrival_snapshot(tree: SceneTree, stage: StringName) -> Dictionary:
 
 
 static func save_checkpoint(stage: StringName, attitude: String = "", sanity: int = -1,
-		flask_drank: bool = false, vessel: Dictionary = {}) -> Error:
+		flask_drank: bool = false, vessel: Dictionary = {}, manual: Dictionary = {}) -> Error:
 	if stage not in STAGES:
 		return ERR_INVALID_PARAMETER
 
@@ -120,7 +123,9 @@ static func save_checkpoint(stage: StringName, attitude: String = "", sanity: in
 		var initial: int = DEFAULT_SANITY.get(stage, 70) if sanity < 0 else clampi(sanity, 0, 100)
 		data.set_value("story", "sanity", initial)
 		data.set_value("story", "flask_drank", flask_drank)
-	if stage in VESSEL_STAGES:
+	if stage == TEETH:
+		data.set_value("story", "vessel", vessel)
+	elif stage in VESSEL_STAGES:
 		var payload := vessel
 		if payload.is_empty() and previous.stage in VESSEL_STAGES:
 			payload = previous.vessel
@@ -131,6 +136,8 @@ static func save_checkpoint(stage: StringName, attitude: String = "", sanity: in
 		pending_investigation = {}
 	if not investigation.is_empty():
 		data.set_value("story", "investigation", investigation)
+	if not manual.is_empty():
+		data.set_value("story", "manual", manual)
 	# A partial or interrupted write must leave both existing checkpoints readable.
 	var temporary := next_slot + ".tmp"
 	var error := data.save(temporary)
@@ -147,7 +154,7 @@ static func save_investigation(clues: PackedStringArray, connections: PackedStri
 		return ERR_UNCONFIGURED
 	pending_investigation = {"clues": clues, "connections": connections}
 	return save_checkpoint(snapshot.stage, snapshot.get("ernie_first_call_attitude", ""),
-		snapshot.get("sanity", -1), snapshot.get("flask_drank", false))
+		snapshot.get("sanity", -1), snapshot.get("flask_drank", false), snapshot.vessel, snapshot.manual)
 
 
 static func _investigation(snapshot: Dictionary) -> Dictionary:
@@ -156,7 +163,7 @@ static func _investigation(snapshot: Dictionary) -> Dictionary:
 
 
 static func _objective(stage: StringName) -> String:
-	return String(stage) if stage in HOSPITAL_STAGES or stage in VESSEL_STAGES else FOREST_OBJECTIVE
+	return String(stage) if stage in HOSPITAL_STAGES or stage in VESSEL_STAGES or stage == TEETH else FOREST_OBJECTIVE
 
 
 static func vessel_progress(stage: StringName, stored: Variant) -> Dictionary:
@@ -197,8 +204,14 @@ static func _read(path: String) -> Dictionary:
 		"sanity": clampi(sanity, 0, 100) if sanity is int else default_sanity,
 		"flask_drank": data.get_value("story", "flask_drank", false) == true,
 		"investigation": data.get_value("story", "investigation", {}),
-		"vessel": vessel_progress(saved_stage, data.get_value("story", "vessel", {})) if saved_stage in VESSEL_STAGES else {},
+		"manual": _dictionary(data.get_value("story", "manual", {})),
+		"vessel": vessel_progress(saved_stage, data.get_value("story", "vessel", {})) if saved_stage in VESSEL_STAGES else (
+			_dictionary(data.get_value("story", "vessel", {})) if saved_stage == TEETH else {}),
 		"ernie_first_call_attitude": attitude if completed and attitude in ATTITUDES else "",
 		"ernie_first_call_completed": completed,
 		"current_objective": _objective(saved_stage) if completed else "",
 	}
+
+
+static func _dictionary(value: Variant) -> Dictionary:
+	return value if value is Dictionary else {}

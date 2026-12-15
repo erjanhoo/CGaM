@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://story/vessel/brandt.gd" id="1"]
+[ext_resource type="SpriteFrames" path="res://story/vessel/brandt_frames.tres" id="2"]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(29, 14)
+
+[node name="Brandt" type="CharacterBody2D"]
+script = ExtResource("1")
+can_talk = true
+speaker_name = "Брандт"
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -52)
+sprite_frames = ExtResource("2")
+animation = &"idle_down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("shape")

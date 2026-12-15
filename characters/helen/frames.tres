@@ -1,9 +1,9 @@
 [gd_resource type="SpriteFrames" load_steps=64 format=3]
 
-[ext_resource type="Texture2D" path="res://characters/helen/helen_idle.png" id="idle"]
-[ext_resource type="Texture2D" path="res://characters/helen/helen_walk.png" id="walk"]
+[ext_resource type="Texture2D" path="res://assets/cast_c/helen/idle.png" id="idle"]
+[ext_resource type="Texture2D" path="res://assets/cast_c/helen/walk.png" id="walk"]
 
-[ext_resource type="Texture2D" path="res://characters/helen/helen_trace.png" id="story"]
+[ext_resource type="Texture2D" path="res://assets/cast_c/helen/trace.png" id="story"]
 
 [sub_resource type="AtlasTexture" id="idle_down_0"]
 atlas = ExtResource("idle")

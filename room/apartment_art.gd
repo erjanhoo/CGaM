@@ -1,5 +1,7 @@
 extends Node2D
 
+const Detail = preload("res://story/surface_detail.gd")
+
 const ROOM_W = 960
 const ROOM_H = 640
 
@@ -10,9 +12,13 @@ const INK := Color("#211d24")
 const BRASS := Color("#937251")
 const BOOKSHELF := Rect2(280, -270, 120, 245)
 const CASE_BOARD := Rect2(-130, -270, 178, 118)
+const SOFA := Rect2(227, 71, 190, 86)
+const LOW_TABLE := Rect2(257, 204, 107, 58)
+const FILE_BOXES := Rect2(-405, 162, 103, 62)
 
 func _draw() -> void:
 	draw_wood_floor()
+	Detail.scatter(self,Rect2(-425,-214,833,468),"room",365)
 	draw_carpet()
 	draw_walls()
 	draw_desk()
@@ -23,6 +29,7 @@ func _draw() -> void:
 	draw_desk_lamp()
 	_draw_desk_tools()
 	draw_chair()
+	_draw_living_area()
 	draw_dust()
 
 
@@ -229,6 +236,36 @@ func _draw_case_board() -> void:
 	for pin in pins:
 		draw_rect(Rect2(pin - Vector2(2, 2), Vector2(4, 4)), Color("#cf6550"))
 		draw_rect(Rect2(pin - Vector2(2, 2), Vector2(2, 2)), Color("#eca581"))
+
+
+func _draw_living_area() -> void:
+	draw_rect(Rect2(SOFA.position + Vector2(5, 8), SOFA.size), INK)
+	draw_rect(SOFA, Color("#373837"))
+	draw_rect(SOFA.grow(-5), Color("#53564b"))
+	draw_rect(Rect2(238, 80, 172, 14), Color("#6d6b56"))
+	for x in [244, 301, 358]:
+		draw_rect(Rect2(x, 104, 51, 41), Color("#676551"))
+		draw_rect(Rect2(x + 2, 105, 46, 3), Color("#79725e"))
+		draw_rect(Rect2(x + 4, 141, 44, 3), Color("#474b42"))
+	draw_rect(Rect2(228, 94, 12, 55), Color("#4b4c43"))
+	draw_rect(Rect2(404, 94, 12, 55), Color("#4b4c43"))
+	draw_colored_polygon(PackedVector2Array([Vector2(371, 82), Vector2(397, 83), Vector2(396, 132),
+		Vector2(374, 151), Vector2(367, 121)]), Color("#585058"))
+	for y in range(89, 137, 8):
+		draw_rect(Rect2(372, y, 18, 2), Color("#756771"))
+	draw_rect(Rect2(LOW_TABLE.position + Vector2(4, 7), LOW_TABLE.size), INK)
+	draw_rect(LOW_TABLE, Color("#5a4236"))
+	draw_rect(LOW_TABLE.grow(-5), Color("#765443"))
+	_draw_index_card(Rect2(279, 218, 32, 22))
+	draw_rect(Rect2(319, 212, 17, 15), Color("#a79a81"))
+	draw_rect(Rect2(324, 215, 8, 8), Color("#483a35"))
+	draw_rect(Rect2(336, 216, 6, 7), Color("#a79a81"), false, 2)
+	for i in 2:
+		var box := Rect2(FILE_BOXES.position + Vector2(i * 44, (1 - i) * 15), Vector2(59, 44))
+		draw_rect(Rect2(box.position + Vector2(4, 5), box.size), INK)
+		draw_rect(box, Color("#6f604f"))
+		draw_rect(Rect2(box.position, Vector2(59, 7)), Color("#a18a65"))
+		_draw_index_card(Rect2(box.position + Vector2(9, 15), Vector2(23, 18)))
 
 
 func _draw_case_photo(rect: Rect2, shade: Color) -> void:

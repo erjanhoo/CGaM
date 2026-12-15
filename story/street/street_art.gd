@@ -1,5 +1,7 @@
 extends Node2D
 
+const Detail = preload("res://story/surface_detail.gd")
+
 const Layout = preload("res://story/street/street_layout.gd")
 const FONT = preload("res://assets/fonts/LanaPixel.ttf")
 const INK := Color("#12131d")
@@ -63,6 +65,11 @@ func _draw_ground() -> void:
 		var seam := PackedVector2Array([Vector2(x, 98), Vector2(x + 16, 114),
 			Vector2(x + 13, 122), Vector2(x + 38, 138)])
 		draw_polyline(seam, Color("#1a1d28"), 2)
+	Detail.scatter(self,Rect2(-580,-20,1140,150),"wet",18)
+	Detail.scatter(self,Rect2(-603,170,1190,41),"forest",14)
+	for lamp in Layout.LAMPS:
+		if lamp[1]:
+			Detail.lamp(self,lamp[0]+Vector2(-7,15))
 	for entry in Layout.LAMPS:
 		if entry[1]:
 			var reflection: Vector2 = entry[0] + Vector2(14, -20)

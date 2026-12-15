@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://story/teeth/teeth.gd" id="1"]
+[ext_resource type="PackedScene" path="res://joshua.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://story/dialogue_ui.tscn" id="3"]
+
+[node name="Teeth" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1")
+
+[node name="Joshua" parent="." instance=ExtResource("2")]
+scale = Vector2(0.76, 0.76)
+
+[node name="Dialogue" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="DialogueUI" parent="Dialogue" instance=ExtResource("3")]

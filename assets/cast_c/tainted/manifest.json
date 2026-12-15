@@ -1,0 +1,170 @@
+{
+  "idle": {
+    "path": "idle.png",
+    "frame": [
+      128,
+      128
+    ],
+    "pivot": [
+      64,
+      112
+    ],
+    "directions": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "frames": 4,
+    "fps": 4,
+    "loop": true
+  },
+  "walk": {
+    "path": "walk.png",
+    "frame": [
+      128,
+      128
+    ],
+    "pivot": [
+      64,
+      112
+    ],
+    "directions": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "frames": 6,
+    "fps": 8,
+    "loop": true
+  },
+  "windup": {
+    "path": "windup.png",
+    "frame": [
+      128,
+      128
+    ],
+    "pivot": [
+      64,
+      112
+    ],
+    "directions": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "frames": 4,
+    "fps": 8,
+    "loop": false
+  },
+  "strike": {
+    "path": "strike.png",
+    "frame": [
+      128,
+      128
+    ],
+    "pivot": [
+      64,
+      112
+    ],
+    "directions": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "frames": 3,
+    "fps": 12,
+    "loop": false
+  },
+  "stagger": {
+    "path": "stagger.png",
+    "frame": [
+      128,
+      128
+    ],
+    "pivot": [
+      64,
+      112
+    ],
+    "directions": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "frames": 3,
+    "fps": 10,
+    "loop": false,
+    "draw_offset": [
+      0,
+      2
+    ]
+  },
+  "plea": {
+    "path": "plea.png",
+    "frame": [
+      128,
+      128
+    ],
+    "pivot": [
+      64,
+      112
+    ],
+    "directions": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "frames": 4,
+    "fps": 6,
+    "loop": false,
+    "draw_offset": [
+      0,
+      2
+    ]
+  },
+  "sink": {
+    "path": "sink.png",
+    "frame": [
+      128,
+      128
+    ],
+    "pivot": [
+      64,
+      112
+    ],
+    "directions": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "frames": 5,
+    "fps": 8,
+    "loop": false
+  },
+  "fall": {
+    "path": "fall.png",
+    "frame": [
+      128,
+      128
+    ],
+    "pivot": [
+      64,
+      112
+    ],
+    "directions": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "frames": 5,
+    "fps": 10,
+    "loop": false
+  }
+}

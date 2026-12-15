@@ -111,6 +111,11 @@ func _add_card() -> void:
 
 
 func _add_illustration() -> void:
+	var letterbox := ColorRect.new()
+	letterbox.color = Color("#101820")
+	letterbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(letterbox)
+	letterbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(384, 216)
 	viewport.disable_3d = true

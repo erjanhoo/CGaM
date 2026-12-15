@@ -3,6 +3,7 @@ extends Control
 const Typography = preload("res://menu/menu_type.gd")
 const ButtonArt = preload("res://menu/menu_button.gd")
 const Save = preload("res://story/checkpoint_store.gd")
+const Manual = preload("res://story/manual_save.gd")
 const ART = preload("res://assets/menu/approved_main_menu.png")
 const WORLD := "res://world.tscn"
 
@@ -21,8 +22,10 @@ var transitioning := true
 func _ready() -> void:
 	Typography.add_art_label(artboard, "БЕЗУМИЕ", Rect2(982, 85, 567, 154), 96, Typography.GOLD)
 	_add_button("NewGame", "Новая игра", Rect2(1061, 332, 410, 76), _new_game)
-	var resume_stage := Save.latest()
-	var resume_title := "Глава II" if resume_stage == Save.COMPLETE or resume_stage in Save.HOSPITAL_STAGES else "Продолжить"
+	var latest := Save.latest_snapshot()
+	var resume_stage: StringName = latest.stage
+	var starts_chapter_two := Manual.destination(latest).is_empty() and (resume_stage == Save.COMPLETE or resume_stage in Save.HOSPITAL_STAGES)
+	var resume_title := "Глава II" if starts_chapter_two else "Продолжить"
 	_add_button("Continue", resume_title, Rect2(1062, 422, 410, 77), _continue_game, true)
 	_add_button("Settings", "Настройки", Rect2(1062, 512, 410, 77), _open_panel.bind(settings.open))
 	_add_button("About", "Об игре", Rect2(1063, 603, 410, 77), _open_panel.bind(about.open))
@@ -121,14 +124,22 @@ func _launch(checkpoint: StringName) -> void:
 	transitioning = true
 	_set_buttons_enabled(false)
 	await _fade_to(1.0, 0.36)
-	if checkpoint in [Save.AFTER_CALL, Save.APARTMENT]:
-		get_tree().root.set_meta(Save.SESSION_META, checkpoint)
 	var starts_vessel := checkpoint == Save.COMPLETE or checkpoint in Save.HOSPITAL_STAGES
 	var destination: String = Save.VESSEL_SCENE if starts_vessel else Save.CHAPTER_SCENES.get(checkpoint, WORLD)
+	var snapshot := Save.latest_snapshot()
+	if checkpoint != &"" and snapshot.stage == checkpoint:
+		var saved_scene := Manual.destination(snapshot)
+		if not saved_scene.is_empty():
+			destination = saved_scene
+			get_tree().root.set_meta(Manual.ARRIVAL, snapshot.manual)
+	if destination == WORLD and checkpoint in [Save.AFTER_CALL, Save.APARTMENT]:
+		get_tree().root.set_meta(Save.SESSION_META, checkpoint)
 	var error := get_tree().change_scene_to_file(destination)
 	if error != OK:
 		if get_tree().root.has_meta(Save.SESSION_META):
 			get_tree().root.remove_meta(Save.SESSION_META)
+		if get_tree().root.has_meta(Manual.ARRIVAL):
+			get_tree().root.remove_meta(Manual.ARRIVAL)
 		push_error("Could not open the game scene: %s" % error_string(error))
 		transitioning = false
 		panel.hide()

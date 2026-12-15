@@ -1,7 +1,10 @@
 extends Node2D
 
+const Detail = preload("res://story/surface_detail.gd")
+
 const Lines = preload("res://story/ernie_call_lines.gd")
 const Save = preload("res://story/checkpoint_store.gd")
+const Manual = preload("res://story/manual_save.gd")
 const Patrol = preload("res://story/street/patrol_officer.gd")
 const TravelOverlay = preload("res://story/street/travel_overlay.gd")
 const Cue = preload("res://story/interaction_cue.gd")
@@ -29,6 +32,7 @@ var waiting_for_joshua := false
 
 
 func _ready() -> void:
+	var manual := Manual.take(self, Save.AFTER_CALL)
 	attitude = get_tree().root.get_meta(Save.CALL_ATTITUDE_META, Save.latest_snapshot().get("ernie_first_call_attitude", ""))
 	if get_tree().root.has_meta(Save.CALL_ATTITUDE_META):
 		get_tree().root.remove_meta(Save.CALL_ATTITUDE_META)
@@ -59,9 +63,14 @@ func _ready() -> void:
 	overlay.hint.text = "Поговорите с Эрни"
 	overlay.hint.hide()
 	await overlay.fade_to(0.0, 1.0)
-	overlay.hint.show()
+	Manual.place(player, manual)
+	waiting_for_joshua = manual.is_empty() or manual.get("progress", {}).get("waiting") == true
+	overlay.hint.visible = waiting_for_joshua
 	player.set_controls_enabled(true)
-	waiting_for_joshua = true
+
+
+func capture_manual_progress() -> Dictionary:
+	return {"waiting": waiting_for_joshua}
 
 
 func _process(_delta: float) -> void:
@@ -88,12 +97,12 @@ func _greet_ernie() -> void:
 	player.facing = "up"
 	player.set_controls_enabled(false)
 	dialogue.begin([
-		["Эрни", "Джош. Как доехал?"],
-		["Джошуа", "Нормально. У вас на парковке половина фонарей не горит."],
+		["Эрни", "Ну как дорога, Джош?"],
+		["Джошуа", "Доехал. Чуть мимо не проехал. У вас на парковке темно."],
 		["Эрни", "Знаю. Я ещё весной заявку подавал. Кофе будешь?"],
-		["Джошуа", "Если тот же, что два года назад, то нет."],
+		["Джошуа", "Если всё ещё варишь ты, то нет."],
 		["Эрни", Lines.station_greeting(attitude)],
-		["Джошуа", "Ладно. Давай посмотрим."],
+		["Джошуа", "Давай начнём с того, кто их нашёл."],
 	], true)
 	await dialogue.finished
 	player.set_controls_enabled(true)
@@ -136,6 +145,8 @@ func _draw() -> void:
 		for x in range(-406, 410, 48):
 			var shade := Color("#464447") if (floori(x / 48.0) + floori(y / 28.0)) % 2 == 0 else Color("#3f3d41")
 			draw_rect(Rect2(x, y, 46, 26), shade)
+	Detail.scatter(self,Rect2(-381,-211,753,464),"room",590)
+	Detail.scatter(self,Rect2(-346,70,661,163),"wet",4)
 	draw_rect(Rect2(-420, -270, 840, 44), Color("#242833"))
 	draw_rect(Rect2(-420, -229, 840, 6), Color("#65503c"))
 	draw_rect(Rect2(-190, -26, 380, 61), Color("#271f22"))

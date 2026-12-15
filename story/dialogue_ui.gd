@@ -8,6 +8,8 @@ const CALL_PUNCTUATION := {",": 0.14, ":": 0.20, ";": 0.22, ".": 0.32,
 	"?": 0.38, "!": 0.30, "…": 0.65, "—": 0.25, "\n": 0.20}
 const PROLOGUE_PUNCTUATION := {",": 0.17, ".": 0.32}
 const SPEAKER_COLORS := {
+	"Сайлас": Color("#9dcecb"),
+	"Крофт": Color("#dd827c"),
 	"Джошуа": Color("#97c8f4"),
 	"Эрни": Color("#f0c381"),
 	"Марина": Color("#e9aadb"),
@@ -22,6 +24,7 @@ const DIALOGUE_IVORY := Color("#fff9ef")
 const CHOICE_HEIGHT := 39.0
 const TRANSCRIPT_LINE = preload("res://story/dialogue_line.tscn")
 const HoldButton = preload("res://story/hold_to_skip.gd")
+const UI = preload("res://menu/interface_style.gd")
 
 @export_range(8.0, 60.0, 1.0) var characters_per_second: float = 20.0
 @export_range(0.5, 1.0, 0.05) var line_pause_seconds: float = 0.75
@@ -41,6 +44,7 @@ var character_time: float = 0.0
 var pause_remaining: float = 0.0
 var beep_cooldown: float = 0.0
 var scroll_tween: Tween
+var follow_latest := true
 var manual: bool = false
 var single_card := false
 var scripted_pause: bool = false
@@ -85,7 +89,11 @@ func _ready() -> void:
 	skip_button.anchor_bottom = 0.98
 	skip_button.completed.connect(_skip_block)
 	skip_button.hide()
-	scroll.get_v_scroll_bar().changed.connect(_follow_latest_line)
+	UI.scrollbar(scroll)
+	var bar := scroll.get_v_scroll_bar()
+	bar.changed.connect(_follow_latest_line)
+	bar.value_changed.connect(_follow_at_bottom)
+	bar.gui_input.connect(_on_scrollbar_input)
 	transcript.minimum_size_changed.connect(_fit_manual_card, CONNECT_DEFERRED)
 	resized.connect(_fit_manual_card)
 	set_process(false)
@@ -95,6 +103,7 @@ func begin(dialogue: Array, phone_call: bool = false, field_dialogue: bool = fal
 	_clear_rows()
 	manual = phone_call
 	single_card = field_dialogue
+	follow_latest = true
 	scroll.follow_focus = false
 	lines = dialogue
 	line_index = 0
@@ -149,9 +158,7 @@ func choose(captions: Array) -> void:
 func _select_choice(index: int) -> void:
 	if choice_buttons.is_empty():
 		return
-	for button in choice_buttons:
-		button.disabled = true
-	choice_buttons.clear()
+	cancel()
 	choice_selected.emit(index)
 
 
@@ -167,6 +174,9 @@ func _clear_rows() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if is_visible_in_tree() and choice_buttons.is_empty() and _scroll_history(event):
+		get_viewport().set_input_as_handled()
+		return
 	if is_visible_in_tree() and skip_button.is_visible_in_tree() and event.is_action("skip_dialogue"):
 		if event.is_action_pressed("skip_dialogue"):
 			skip_button.start_hold(&"keyboard")
@@ -255,8 +265,8 @@ func _advance() -> void:
 		hide()
 		finished.emit()
 	else:
-		if single_card:
-			_clear_rows()
+		if manual:
+			follow_latest = true
 		_add_line()
 
 
@@ -337,7 +347,7 @@ func _set_character_interval() -> void:
 
 
 func _follow_latest_line() -> void:
-	if not visible or not choice_buttons.is_empty():
+	if not visible or not follow_latest or not choice_buttons.is_empty():
 		return
 	var bar := scroll.get_v_scroll_bar()
 	var target := maxf(0.0, bar.max_value - bar.page)
@@ -347,3 +357,39 @@ func _follow_latest_line() -> void:
 		scroll_tween.kill()
 	scroll_tween = create_tween()
 	scroll_tween.tween_property(bar, "value", target, 0.20).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+func _scroll_history(event: InputEvent) -> bool:
+	var direction := 0
+	var distance := 0.0
+	if event.is_action_pressed("ui_page_up", true) or event.is_action_pressed("ui_page_down", true):
+		direction = -1 if event.is_action_pressed("ui_page_up", true) else 1
+		distance = scroll.size.y * 0.8
+	elif event is InputEventMouseButton and event.pressed and scroll.get_global_rect().has_point(event.position):
+		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			direction = -1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1
+			distance = 54.0 * maxf(1.0, event.factor)
+	var bar := scroll.get_v_scroll_bar()
+	if direction == 0 or bar.max_value <= bar.page:
+		return false
+	_stop_following()
+	bar.value += direction * distance
+	_follow_at_bottom(bar.value)
+	return true
+
+
+func _on_scrollbar_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		_stop_following()
+
+
+func _stop_following() -> void:
+	follow_latest = false
+	if scroll_tween and scroll_tween.is_running():
+		scroll_tween.kill()
+
+
+func _follow_at_bottom(value: float) -> void:
+	var bar := scroll.get_v_scroll_bar()
+	if is_equal_approx(value, bar.max_value - bar.page):
+		follow_latest = true

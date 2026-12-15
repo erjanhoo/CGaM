@@ -1,5 +1,7 @@
 extends Node2D
 
+const Detail = preload("res://story/surface_detail.gd")
+
 const Layout = preload("res://story/hospital/hospital_layout.gd")
 const FONT = preload("res://assets/fonts/LanaPixel.ttf")
 const BLACK := Color("#10151a")
@@ -15,6 +17,8 @@ var slip_taken := false
 func _draw() -> void:
 	draw_rect(Rect2(-2000, -1600, 4000, 3200), Color("#0e1319"))
 	_draw_floor()
+	Detail.scatter(self,Rect2(-501,-152,971,393),"room",640)
+	Detail.scatter(self,Rect2(-412,-86,817,246),"wet",9)
 	_draw_walls()
 	_draw_reception()
 	_draw_ward()
@@ -128,6 +132,18 @@ func _draw_ward() -> void:
 	draw_rect(Rect2(30, -84, 89, 3), Color("#708274"))
 	draw_rect(Rect2(32, -152, 85, 10), Color("#bcbaa0"))
 	draw_rect(Rect2(30, -61, 88, 4), STEEL)
+	var table := Layout.WARD_TABLE
+	draw_rect(Rect2(table.position + Vector2(3, 5), table.size), BLACK)
+	draw_rect(table, Color("#625b50"))
+	draw_rect(table.grow(-4), Color("#857865"))
+	draw_rect(Rect2(table.position + Vector2(12, 9), Vector2(11, 12)), Color("#b2b5a5"))
+	draw_rect(Rect2(table.position + Vector2(15, 11), Vector2(6, 5)), Color("#454f4f"))
+	var tracing_board := Layout.WARD_BOARD
+	draw_rect(tracing_board, BLACK)
+	draw_rect(tracing_board.grow(-3), Color("#4b5552"))
+	var line := PackedVector2Array([Vector2(3, 11), Vector2(12, 8), Vector2(20, 13),
+		Vector2(14, 17), Vector2(9, 13)])
+	draw_polyline(Transform2D(0.0, tracing_board.position) * line, Color("#b5b5a4"), 2)
 	_sign(Vector2(164, -268), "ПАЛАТА 07", 97)
 	var board := Layout.MARK
 	draw_rect(board.grow(4), Color("#4b5150"))

@@ -1,6 +1,7 @@
 extends Node2D
 
 const SAVE = preload("res://story/checkpoint_store.gd")
+const Manual = preload("res://story/manual_save.gd")
 const LINES = preload("res://story/forest/clearing_lines.gd")
 const ART = preload("res://story/forest/gully_bank_art.gd")
 const OVERLAY = preload("res://story/street/travel_overlay.gd")
@@ -12,16 +13,14 @@ const GLOW = preload("res://assets/lighting/lantern_light.png")
 const PERCEPTION = preload("res://story/forest/perception_audio.gd")
 const ROUTE := [Vector2(-277, -60), Vector2(84, -60), Vector2(242, -29)]
 const INTRO := [
-	"Выбрался. Грязь по локоть. За шумом ручья моих шагов не слышно.",
-	"Фонарь опять движется. Он ищет меня.",
-	"Поляна на западе, за подъёмом. Там машина Эрни.",
+	"Опять этот красный фонарь. Если пойду вдоль ручья, вода заглушит шаги.",
+	"Надо идти на запад, до подъёма. Там поляна и машина Эрни.",
 ]
 const GLIMPSES := [
-	[["Джошуа", "Девочка. В красном плаще. Между деревьями.", LINES.THOUGHT],
-		["Джошуа", "У Лили плащ жёлтый. Жёлтый.", LINES.THOUGHT],
-		["Джошуа", "Она уходит. В ту сторону.", LINES.THOUGHT]],
-	[["Джошуа", "Опять она. За камнями.", LINES.THOUGHT]],
-	[["???", "Я здесь, папа."], ["Джошуа", "Иду, жучок.", LINES.THOUGHT]],
+	[["Джошуа", "Лили?.. Нет, у этой девочки красный плащ. У Лили был жёлтый.", LINES.THOUGHT],
+		["Джошуа", "Она идёт к подъёму.", LINES.THOUGHT]],
+	[["Джошуа", "Вон она, за камнями. Будто ждёт меня.", LINES.THOUGHT]],
+	[["???", "Я здесь, папа."], ["Джошуа", "Иду, жучок."]],
 ]
 
 @onready var player = $Joshua
@@ -31,10 +30,16 @@ const GLIMPSES := [
 @onready var stream: AudioStreamPlayer = $Stream
 @onready var figure = $Figure
 var overlay := OVERLAY.new()
+var stones := preload("res://story/forest/stone_lure.gd").new()
 var meter := METER.new()
 var spirit: CharacterBody2D
 var spirit_animation: Tween
 var sanctuary := PointLight2D.new()
+var art := ART.new()
+var weather := ShaderMaterial.new()
+var morning := 0.0
+var visions := preload("res://story/forest/forest_visions.gd").new()
+var pressure := ShaderMaterial.new()
 var busy := true
 var done := false
 var sanity := 25
@@ -53,15 +58,21 @@ func _ready() -> void:
 	attitude = snapshot.get("ernie_first_call_attitude", "")
 	flask_drank = snapshot.get("flask_drank", false)
 	_build_art()
+	add_child(preload("res://story/forest/forest_weather.gd").new())
+	add_child(visions)
+	visions.attach(art, figure)
 	_add_collision()
 	_add_filters()
 	_add_lights()
-	camera.zoom = Vector2(1.11, 1.11)
+	_resize()
+	get_viewport().size_changed.connect(_resize)
 	camera.limit_left = -1192
 	camera.limit_right = 1192
 	camera.limit_top = -350
 	camera.limit_bottom = 350
 	add_child(overlay)
+	add_child(stones)
+	stones.setup(player, figure, overlay)
 	overlay.hint.text = "Вернитесь на поляну"
 	overlay.hint.hide()
 	overlay.add_child(meter)
@@ -71,29 +82,38 @@ func _ready() -> void:
 	add_child(hearing)
 	hearing.attach(meter)
 	_reset_entities()
+	var manual := Manual.take(self, SAVE.BANK)
+	if not manual.is_empty():
+		Manual.place(player, manual)
+		figure.restore_patrol(manual.get("progress", {}).get("patrol", {}))
+		stones.restore(manual.get("progress", {}).get("stones", {}))
 	figure.hide()
 	_set_busy(true)
 	stream.finished.connect(stream.play)
 	stream.play()
 	await overlay.fade_to(0.0, 0.95)
-	await _say(LINES.thoughts(INTRO))
+	if manual.is_empty():
+		await _say(LINES.thoughts(INTRO))
 	figure.show()
 	overlay.hint.show()
 	_set_busy(false)
 
 
+func capture_manual_progress() -> Dictionary:
+	return {"patrol": figure.capture_patrol(), "stones": stones.snapshot()}
+
+
 func _physics_process(delta: float) -> void:
 	if busy or done:
 		return
-	queue_redraw()
-	figure.advance(delta)
 	var has_light: bool = player.lantern_light.enabled
-	if figure.observe(feet.global_position, has_light, delta):
-		_reset_bank("Он увидел меня.")
+	var near_water := feet.global_position.y >= 118.0
+	if figure.tick(feet.global_position, has_light, player.get_real_velocity(), delta, near_water):
+		_reset_bank("Он догнал меня. Надо было уйти к воде.")
 		return
 	_tick_sanity(delta, has_light)
 	if sanity <= 0:
-		_reset_bank("Я потерял сознание. Снова у начала тропы.")
+		_reset_bank("Опять очнулся у обломков. Надо держаться ближе к свету.")
 		return
 	for i in ART.THRESHOLDS.size():
 		if not visited.has(i) and feet.global_position.x < ART.THRESHOLDS[i]:
@@ -103,12 +123,20 @@ func _physics_process(delta: float) -> void:
 		_finish_bank()
 
 
-func _draw() -> void:
-	var ticks := Time.get_ticks_msec() * 0.001
-	for i in range(47):
-		var x := fposmod(float(i * 139) - ticks * float(26 + i % 13), 2350.0) - 1175.0
-		var y := 225.0 + float(posmod(i * 41, 103))
-		draw_rect(Rect2(Vector2(x, y).snapped(Vector2(2, 2)), Vector2(15 + i % 9, 2)), Color(0.40, 0.53, 0.64, 0.32))
+func _resize() -> void:
+	var size := get_viewport_rect().size
+	camera.zoom = Vector2.ONE * maxf(size.x / 1080.0, size.y / 700.0)
+
+
+func _process(delta: float) -> void:
+	var progress := inverse_lerp(ART.SPAWN.x, ART.END, feet.global_position.x)
+	morning = move_toward(morning, smoothstep(.08, .97, progress), delta * .42)
+	art.surface.set_shader_parameter("advance", morning)
+	weather.set_shader_parameter("rainfall", 1.0 - morning)
+	pressure.set_shader_parameter("intensity", .64 if sanity <= 14 else .32)
+	$Ambient.color = Color("#a0abc4").lerp(Color("#ccd7ee"), morning)
+	if not done:
+		stream.volume_db = -17 - morning * 14
 
 
 func _tick_sanity(delta: float, light_on: bool) -> void:
@@ -145,7 +173,11 @@ func _glimpse(i: int) -> void:
 	if not spoken.has(i):
 		spoken[i] = true
 		_set_busy(true)
+		var pan := create_tween().set_trans(Tween.TRANS_SINE)
+		pan.tween_property(camera, "position", Vector2(-87, -36) * Presentation.motion, 0.67)
+		await pan.finished
 		await _say(GLIMPSES[i])
+		create_tween().set_trans(Tween.TRANS_SINE).tween_property(camera, "position", Vector2.ZERO, 0.82)
 		_set_busy(false)
 	spirit.call("follow_route", PackedVector2Array([spirit.position - Vector2(128, 0)]))
 	spirit_animation = create_tween()
@@ -168,6 +200,7 @@ func _reset_bank(thought: String) -> void:
 
 
 func _reset_entities() -> void:
+	stones.reset()
 	_clear_spirit()
 	visited.clear()
 	dark_timer = 0.0
@@ -175,6 +208,7 @@ func _reset_entities() -> void:
 	player.position = ART.SPAWN - feet.position * player.scale
 	player.facing = "left"
 	camera.reset_smoothing()
+	camera.position = Vector2.ZERO
 	figure.position = ROUTE[0]
 	var patrol_points := PackedVector2Array(ROUTE)
 	patrol_points.append(ROUTE[1])
@@ -210,8 +244,8 @@ func _finish_bank() -> void:
 func _set_busy(value: bool) -> void:
 	busy = value
 	player.set_controls_enabled(not value)
-	figure.reset_detection()
 	if value:
+		figure.pause()
 		player.lantern_light.show()
 
 
@@ -221,21 +255,16 @@ func _say(lines: Array) -> void:
 
 
 func _build_art() -> void:
-	var view := SubViewport.new()
-	view.size = Vector2i(1192, 350)
-	view.disable_3d = true
-	view.render_target_update_mode = SubViewport.UPDATE_ONCE
-	add_child(view)
-	var art := ART.new()
-	art.position = Vector2(view.size) / 2.0
-	art.scale = Vector2(0.5, 0.5)
-	view.add_child(art)
-	var background := Sprite2D.new()
-	background.texture = view.get_texture()
-	background.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	background.scale = Vector2(2, 2)
-	background.z_index = -3
-	add_child(background)
+	art.z_index = -3
+	add_child(art)
+	for actor in [player, figure]:
+		var shade := Polygon2D.new()
+		shade.polygon = PackedVector2Array([Vector2(-24, 0), Vector2(-15, -6),
+			Vector2(15, -6), Vector2(24, 0), Vector2(15, 6), Vector2(-15, 6)])
+		shade.color = Color("#07091399")
+		shade.position.y = 47 if actor == player else 30
+		shade.show_behind_parent = true
+		actor.add_child(shade)
 
 
 func _add_collision() -> void:
@@ -246,6 +275,7 @@ func _add_collision() -> void:
 		Rect2(1035, -120, 166, 320), Rect2(-1240, -120, 155, 320)]
 	for rect: Rect2 in ART.STONES:
 		bounds.append(rect)
+	figure.configure(bounds)
 	for rect: Rect2 in bounds:
 		var shape := RectangleShape2D.new()
 		shape.size = rect.size
@@ -261,9 +291,10 @@ func _add_filters() -> void:
 	add_child(layer)
 	for shader: Shader in [BREAKING, WEATHER]:
 		var rect := ColorRect.new()
-		var appearance := ShaderMaterial.new()
+		var appearance := weather if shader == WEATHER else pressure
 		appearance.shader = shader
 		if shader == BREAKING:
+			appearance.set_shader_parameter("intensity", .32)
 			var update_motion := func(): appearance.set_shader_parameter("motion_scale", Presentation.motion)
 			Presentation.updated.connect(update_motion)
 			update_motion.call()

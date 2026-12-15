@@ -73,6 +73,7 @@ func show_controls() -> void:
 	_prepare("Управление")
 	_add_text("WASD / Стрелки — движение")
 	_add_text("Shift — бег")
+	_add_text("G — бросить камень вперёд. Для точного броска зажмите ПКМ и отпустите.")
 	_add_text("F — фонарик")
 	_add_text("E — взаимодействие")
 	_add_text("Удерживайте Backspace, чтобы пропустить реплики")

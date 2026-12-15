@@ -7,6 +7,6 @@ void fragment() {
 	float high = (1.0 - p.y) * 0.19;
 	float glancing = smoothstep(0.08, 0.80, p.x) * 0.10;
 	float alpha = high + ribbon * 0.11 + glancing;
-	vec3 sky = mix(vec3(0.34, 0.44, 0.53), vec3(0.83, 0.76, 0.65), 1.0 - p.y);
+	vec3 sky = mix(vec3(0.28, 0.38, 0.52), vec3(0.63, 0.74, 0.81), 1.0 - p.y);
 	COLOR = vec4(sky, alpha);
 }

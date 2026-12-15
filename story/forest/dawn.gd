@@ -4,12 +4,13 @@ const Layout = preload("res://story/forest/clearing_layout.gd")
 const ClearingArt = preload("res://story/forest/clearing_art.gd")
 const Lines = preload("res://story/forest/dawn_lines.gd")
 const Save = preload("res://story/checkpoint_store.gd")
+const Manual = preload("res://story/manual_save.gd")
 const Cue = preload("res://story/interaction_cue.gd")
 const Overlay = preload("res://story/street/travel_overlay.gd")
 const Meter = preload("res://story/forest/sanity_meter.gd")
 const Outline = preload("res://story/interaction_outline.gdshader")
 const Mist = preload("res://story/forest/dawn_mist.gdshader")
-const Spawn := Vector2(460, 45)
+const Spawn := Vector2(434, 45)
 const ErniePosition := Vector2(329, -82)
 
 @onready var player = $Joshua
@@ -32,10 +33,14 @@ var target: StringName = &""
 
 
 func _ready() -> void:
+	add_child(preload("res://story/forest/woodland_motion.gd").new())
 	var snapshot := Save.arrival_snapshot(get_tree(), Save.DAWN)
 	sanity = clampi(int(snapshot.get("sanity", 25)) + 25, 0, 100)
 	attitude = snapshot.get("ernie_first_call_attitude", "")
 	flask_drank = snapshot.get("flask_drank", false)
+	var manual := Manual.take(self, Save.DAWN)
+	if not manual.is_empty():
+		sanity = snapshot.get("sanity", 50)
 	_build_clearing()
 	_place_player(Spawn)
 	ernie.position = ErniePosition
@@ -51,6 +56,15 @@ func _ready() -> void:
 	outline.shader = Outline
 	add_child(cue)
 	player.set_controls_enabled(false)
+	if not manual.is_empty():
+		Manual.place(player, manual)
+		Layout.check_position(player, feet, Layout.RETURN_BARRIER, Spawn)
+		$Joshua/Camera2D.reset_smoothing()
+		overlay.hint.text = "Поезжайте домой"
+		ambience.play()
+		await overlay.fade_to(0.0, 0.45)
+		_set_busy(false)
+		return
 
 	var clock_card := Label.new()
 	clock_card.text = "06:20"
@@ -75,13 +89,14 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	var next := &"" if busy else _nearest()
 	if next == target:
+		cue.clear_player(feet.global_position, -316.0)
 		return
 	target = next
 	cue.visible = target != &""
 	ernie.material = outline if target == &"ernie" else null
 	if cue.visible:
 		cue.show_border = target != &"ernie"
-		cue.configure(_bounds(target), 6.0)
+		ClearingArt.place_prompt(cue, _bounds(target), feet.global_position)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -100,9 +115,9 @@ func _confront_ernie() -> void:
 	ending_choice = await dialogue.choice_selected
 	var reply: Array = Lines.REPLIES[ending_choice].duplicate()
 	if ending_choice == 0 and flask_drank:
-		reply[1] = ["Джошуа", "Один глоток. Несколько часов назад."]
+		reply[1] = ["Джошуа", "Один глоток из твоей фляги. Фонарь я видел дважды."]
 	await _say(reply + Lines.WRAP_UP)
-	var thought: String = Lines.AFTERMATH[0 if ending_choice == 0 else 1]
+	var thought: String = Lines.AFTERMATH[ending_choice]
 	await _say([["Джошуа", thought, Lines.THOUGHT]] + Lines.DEPARTURE)
 	talk_done = true
 	CaseJournal.record(&"dawn")
@@ -121,11 +136,11 @@ func _interact(id: StringName) -> void:
 			ernie.play(&"idle_left" if player.position.x < ernie.position.x else &"idle_right")
 			await _say([["Эрни", "Поезжай домой, сынок."]])
 		&"sigil":
-			await _say([["Джошуа", "При дневном свете просто резьба. Не верь этому.", Lines.THOUGHT]])
+			await _say([["Джошуа", "При свете дня видно, как глубоко врезались в кору.", Lines.THOUGHT]])
 		&"gate":
-			await _say([["Джошуа", "Только не снова. Не сегодня.", Lines.THOUGHT]])
+			await _say([["Джошуа", "Обратно в овраг я сегодня не пойду.", Lines.THOUGHT]])
 		_:
-			await _say([["Джошуа", "Они всё ещё здесь. Ждут полицию штата.", Lines.THOUGHT]])
+			await _say([["Джошуа", "До восьми ещё больше часа. Скоро их заберут.", Lines.THOUGHT]])
 	_set_busy(false)
 
 
@@ -148,7 +163,7 @@ func _nearest() -> StringName:
 	var result := &""
 	for id in [&"ernie", &"sedan", &"sigil", &"gate", &"knot", &"scales"]:
 		var rect := _bounds(id)
-		var distance := feet.global_position.distance_squared_to(feet.global_position.clamp(rect.position, rect.end))
+		var distance := feet.global_position.distance_squared_to(Layout.closest_point(id, rect, feet.global_position))
 		if distance < best:
 			best = distance
 			result = id
@@ -175,21 +190,14 @@ func _place_player(location: Vector2) -> void:
 	player.position = location - feet.position * player.scale
 	player.facing = "left"
 	var camera: Camera2D = $Joshua/Camera2D
-	camera.zoom = Vector2(1.12, 1.12)
-	camera.limit_left = -624
-	camera.limit_right = 624
-	camera.limit_top = -360
-	camera.limit_bottom = 360
 	camera.reset_smoothing()
 
 
 func _build_clearing() -> void:
 	var art := ClearingArt.new()
 	art.gate_open = true
-	art.bake_on(self)
-	var canopy := ClearingArt.new()
-	canopy.foreground_only = true
-	canopy.bake_on(self)
+	art.pack_open = true
+	add_child(art)
 
 	var layer := CanvasLayer.new()
 	layer.layer = 2
@@ -205,7 +213,7 @@ func _build_clearing() -> void:
 	var solid := StaticBody2D.new()
 	add_child(solid)
 	var terrain := Layout.BLOCKS.duplicate()
-	terrain.append(Rect2(544, -14, 84, 86))
+	terrain.append(Layout.RETURN_BARRIER)
 	for bounds: Rect2 in terrain:
 		var shape := RectangleShape2D.new()
 		shape.size = bounds.size

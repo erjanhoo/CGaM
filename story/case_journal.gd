@@ -1,13 +1,14 @@
 extends CanvasLayer
 
 const Save = preload("res://story/checkpoint_store.gd")
+const FieldNote = preload("res://story/field_note.gd")
 const Notes = preload("res://story/case_notes.gd")
 const Catalog = preload("res://story/evidence_catalog.gd")
 const Board = preload("res://story/evidence_board.gd")
-const Access = preload("res://menu/accessibility_panel.gd")
+const Evidence = preload("res://story/vessel/vessel_evidence.gd")
 const UI = preload("res://menu/interface_style.gd")
 
-enum Page { NOTES, BOARD, ACCESS }
+enum Page { NOTES, BOARD }
 
 var discovered: Array[StringName] = []
 var connections: Array[StringName] = []
@@ -18,9 +19,9 @@ var close_button := Button.new()
 var scroll := ScrollContainer.new()
 var entries := VBoxContainer.new()
 var board := Board.new()
-var access := Access.new()
 var tab_buttons: Array[Button] = []
 var page := Page.NOTES
+var evidence_reader: Evidence
 
 
 func _ready() -> void:
@@ -97,13 +98,27 @@ func restore_checkpoint(stage: StringName) -> void:
 				connections.append(id)
 
 
+func restore_manual_notes(data: Dictionary) -> void:
+	var notes: Variant = data.get("notes", [])
+	if notes is Array:
+		for id in notes:
+			if id is StringName or id is String:
+				record(StringName(id))
+	var links: Variant = data.get("links", [])
+	if links is Array:
+		for id in links:
+			if Catalog.CONNECTIONS.has(id) and id not in connections:
+				connections.append(StringName(id))
+
+
 func _build_overlay() -> void:
 	add_child(shortcut)
-	shortcut.text = "Нажмите J, чтобы открыть блокнот"
+	shortcut.text = "J  ·  Блокнот"
 	UI.button(shortcut, 16)
+	shortcut.add_theme_stylebox_override("normal", UI.frame(UI.HUD_SURFACE, UI.HUD_GOLD, 4, 1))
 	shortcut.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	shortcut.offset_left = 20.0
-	shortcut.offset_right = 311.0
+	shortcut.offset_right = 148.0
 	shortcut.offset_top = -48.0
 	shortcut.offset_bottom = -18.0
 	shortcut.focus_mode = Control.FOCUS_NONE
@@ -141,7 +156,7 @@ func _build_overlay() -> void:
 	tabs.add_theme_constant_override("separation", 8)
 	layout.add_child(tabs)
 	var group := ButtonGroup.new()
-	var names := ["Записи", "Доска улик", "Доступность"]
+	var names := ["Записи", "Доска улик"]
 	for i in names.size():
 		var tab := Button.new()
 		tab.text = names[i]
@@ -159,17 +174,13 @@ func _build_overlay() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	layout.add_child(scroll)
 	UI.scrollbar(scroll)
-	entries.add_theme_constant_override("separation", 13)
+	entries.add_theme_constant_override("separation", 7)
 	entries.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(entries)
 	layout.add_child(board)
 	board.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	board.connection_made.connect(_record_connection)
-	access.include_title = false
-	layout.add_child(access)
-	access.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	board.hide()
-	access.hide()
 	tab_buttons[Page.NOTES].set_pressed_no_signal(true)
 
 
@@ -188,6 +199,8 @@ func _can_open() -> bool:
 
 
 func _input(event: InputEvent) -> void:
+	if is_instance_valid(evidence_reader):
+		return
 	if backdrop.visible and (event.is_action_pressed("open_case_notes") or event.is_action_pressed("ui_cancel")):
 		get_viewport().set_input_as_handled()
 		_close()
@@ -213,15 +226,12 @@ func _show_tab(next: Page) -> void:
 	tab_buttons[page].set_pressed_no_signal(true)
 	scroll.visible = page == Page.NOTES
 	board.visible = page == Page.BOARD
-	access.visible = page == Page.ACCESS
 	match page:
 		Page.NOTES:
 			_show_notes()
 			scroll.set_deferred("scroll_vertical", 0)
 		Page.BOARD:
 			board.show_case(discovered, connections)
-		Page.ACCESS:
-			access.reload()
 
 
 func _show_notes() -> void:
@@ -229,14 +239,28 @@ func _show_notes() -> void:
 		entries.remove_child(row)
 		row.queue_free()
 	for index in range(discovered.size() - 1, -1, -1):
-		var note: Array = Notes.ENTRIES[discovered[index]]
-		var row := VBoxContainer.new()
-		row.add_theme_constant_override("separation", 4)
-		row.add_child(UI.label(note[0], 21, UI.GOLD))
-		var body := UI.label(note[1], 18)
-		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		row.add_child(body)
-		entries.add_child(row)
+		var id := discovered[index]
+		var sheet := FieldNote.new()
+		var row := sheet.setup(id, Notes.ENTRIES[id], index + 1)
+		if Evidence.FILES.has(id):
+			var read := Button.new()
+			read.text = "Открыть карту" if id == &"vessel_map" else "Открыть документ"
+			UI.button(read, 16)
+			read.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			read.pressed.connect(_read_evidence.bind(id, read))
+			row.add_child(read)
+		entries.add_child(sheet)
+
+
+func _read_evidence(id: StringName, source: Button) -> void:
+	evidence_reader = Evidence.new()
+	evidence_reader.entry = id
+	backdrop.add_child(evidence_reader)
+	evidence_reader.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	await evidence_reader.dismissed
+	evidence_reader = null
+	if is_instance_valid(source):
+		source.grab_focus()
 
 
 func _close() -> void:

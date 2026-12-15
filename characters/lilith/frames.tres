@@ -1,7 +1,7 @@
 [gd_resource type="SpriteFrames" load_steps=39 format=3]
 
-[ext_resource type="Texture2D" path="res://characters/lilith/lilith_idle.png" id="idle"]
-[ext_resource type="Texture2D" path="res://characters/lilith/lilith_walk.png" id="walk"]
+[ext_resource type="Texture2D" path="res://assets/cast_c/lilith/idle.png" id="idle"]
+[ext_resource type="Texture2D" path="res://assets/cast_c/lilith/walk.png" id="walk"]
 
 [sub_resource type="AtlasTexture" id="idle_down_0"]
 atlas = ExtResource("idle")

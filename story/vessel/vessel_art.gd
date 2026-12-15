@@ -1,7 +1,13 @@
 extends Node2D
 
+const Detail = preload("res://story/surface_detail.gd")
+
 const SAVE = preload("res://story/checkpoint_store.gd")
 const FONT = preload("res://assets/fonts/LanaPixel.ttf")
+const LAYOUT = preload("res://story/vessel/vessel_layout.gd")
+const EMPTY_PEG = preload("res://assets/replacements/props/joshua_coat_peg.png")
+const HANGING_COAT = preload("res://assets/replacements/props/joshua_coat_hanging.png")
+const COAT_KEYS = preload("res://assets/replacements/props/joshua_coat_keys.png")
 const INK := Color("#101820")
 const TEAL := Color("#1a3636")
 const PAPER := Color("#d3c7a5")
@@ -21,6 +27,11 @@ func _draw() -> void:
 	if stage != SAVE.VESSEL_APARTMENT:
 		draw_rect(Rect2(-800, -800, size.x + 1600, size.y + 1600), Color("#101921"))
 		_floor(size)
+		if stage in [SAVE.VESSEL_PARK,SAVE.VESSEL_STREET,SAVE.VESSEL_EBB]:
+			Detail.scatter(self,Rect2(Vector2(60,146),size-Vector2(120,202)),"wet",28)
+			Detail.scatter(self,Rect2(Vector2(60,146),size-Vector2(120,202)),"forest",16)
+		elif stage != SAVE.VESSEL_PIER:
+			Detail.scatter(self,Rect2(Vector2(30,50),size-Vector2(60,84)),"room",610)
 	match stage:
 		SAVE.VESSEL_APARTMENT: _apartment()
 		SAVE.VESSEL_ASYLUM: _asylum()
@@ -49,6 +60,7 @@ func _floor(size: Vector2) -> void:
 		tile = Color("#223d43")
 	elif stage == SAVE.VESSEL_DRY:
 		tile = Color("#92998f")
+	# Surface wear is added below the props after drawing tiles.
 	var tile_size := Vector2(36, 36)
 	draw_rect(Rect2(Vector2.ZERO, size), tile.darkened(0.28))
 	for y in range(15, int(size.y) - 25, int(tile_size.y)):
@@ -102,14 +114,25 @@ func _apartment() -> void:
 	if not local.has(&"whale"):
 		_whale(Vector2(268, 148))
 	_paper(Vector2(147, 152), Vector2(37, 19))
+	_prop(Rect2(379, 118, 26, 21), Color("#746757"))
+	draw_rect(Rect2(384, 122, 15, 12), Color("#717776"))
+	draw_line(Vector2(393, 121), Vector2(389, 135), Color("#bcaa91"), 1.0)
+	_prop(Rect2(785, 43, 56, 43), Color("#524441"))
+	draw_rect(Rect2(828, 67, 6, 3), Color("#c39c65"))
 	draw_rect(Rect2(156, 153, 4, 16), RUST)
 	_prop(Rect2(443, 604, 82, 37), Color("#545050"))
 	draw_line(Vector2(454, 607), Vector2(510, 607), Color("#9e856d"), 2)
+	var foot := LAYOUT.COAT_STAND_FOOT
+	draw_rect(Rect2(foot.position + Vector2(3, 3), foot.size), INK)
+	draw_rect(foot, Color("#514239"))
+	draw_rect(Rect2(LAYOUT.COAT_PEG + Vector2(-3, -3), Vector2(6, 65)), Color("#514239"))
+	draw_rect(Rect2(LAYOUT.COAT_PEG + Vector2(-2, 0), Vector2(1, 62)), Color("#81705a"))
+	var zoom := 0.82
+	var coat_bounds := Rect2(LAYOUT.COAT_PEG - Vector2(40, 11) * zoom, HANGING_COAT.get_size() * zoom)
+	draw_texture_rect(EMPTY_PEG, coat_bounds, false)
 	if not local.has(&"coat"):
-		draw_colored_polygon(PackedVector2Array([Vector2(568, 516), Vector2(583, 516), Vector2(592, 527),
-			Vector2(597, 550), Vector2(574, 556), Vector2(555, 551), Vector2(558, 529)]), Color("#404046"))
-		draw_polyline(PackedVector2Array([Vector2(563, 527), Vector2(574, 533), Vector2(566, 546)]),
-			Color("#79736c"), 2)
+		draw_texture_rect(HANGING_COAT, coat_bounds, false)
+		draw_texture_rect(COAT_KEYS, coat_bounds, false)
 
 
 func _asylum() -> void:
@@ -131,10 +154,17 @@ func _asylum() -> void:
 		_prop(Rect2(x, 175, 42, 52), Color("#273640"))
 		draw_rect(Rect2(x + 11, 185, 18, 12), Color("#576063"))
 	_prop(Rect2(286, 198, 140, 42), Color("#53626a"))
+	_paper(Vector2(288, 218), Vector2(22, 14))
+	_prop(Rect2(431, 143, 35, 39), Color("#746650"))
+	draw_colored_polygon(PackedVector2Array([Vector2(437, 176), Vector2(446, 159),
+		Vector2(452, 159), Vector2(461, 176)]), Color("#384044"))
+	draw_rect(Rect2(450, 149, 8, 10), Color("#a08f75"))
 	_label(Vector2(290, 187), "РЕГИСТРАТУРА", PAPER)
 	_label(Vector2(929, 161), "ПАЛАТА 07", PAPER)
 	_label(Vector2(896, 472), "ГИДРОТЕРАПИЯ", PAPER.darkened(0.20))
 	_prop(Rect2(1220, 166, 112, 76), Color("#666f72"))
+	_prop(LAYOUT.HELEN_TRACING_BOARD, Color("#5a6e69"))
+	_sigil(LAYOUT.HELEN_TRACING_BOARD.position + Vector2(11, 7), 0.7, PAPER.darkened(0.14))
 	_sigil(Vector2(605, 211), 1.0, PAPER)
 	for i in 3:
 		var p: Vector2 = [Vector2(704, 436), Vector2(805, 211), Vector2(900, 429)][i]
@@ -180,6 +210,8 @@ func _helen() -> void:
 	_window(Rect2(364, 46, 176, 89), false)
 	draw_rect(Rect2(482, 79, 5, 4), RED)
 	_prop(Rect2(150, 140, 103, 83), Color("#687778"))
+	_prop(Rect2(263, 181, 50, 41), Color("#5e6661"))
+	_prop(Rect2(275, 191, 17, 15), Color("#aaa891"))
 	for i in 23:
 		var at := Vector2(263 + (i * 57) % 381, 166 + (i * 57) % 75)
 		_sigil(at, 0.25 + float(i % 5) * 0.08, Color("#293739"))
@@ -228,10 +260,14 @@ func _street() -> void:
 	_prop(Rect2(275, 195, 77, 29), Color("#4d5145"))
 	_paper(Vector2(290, 201), Vector2(24, 13))
 	_label(Vector2(1221, 206), "ХАЛЛОРАН И СЫНОВЬЯ", PAPER)
+	_label(Vector2(385, 180), "ГИЛМАН", PAPER.darkened(0.18))
+	draw_colored_polygon(PackedVector2Array([Vector2(1097, 174), Vector2(1106, 168),
+		Vector2(1114, 168), Vector2(1122, 174), Vector2(1124, 188), Vector2(1094, 188)]), Color("#796b56"))
 	for i in 11:
+		# Real tracks stop short of the pools and follow the dry side of the alley.
 		var p := Vector2(672 + i * 55.0, 386 + 22.0 * sin(i * 0.8))
-		draw_rect(Rect2(p, Vector2(8, 4)), Color("#a07e67") if reveal else Color("#817755"))
-		draw_rect(Rect2(p + Vector2(-7, 8), Vector2(4, 3)), Color("#716b55"))
+		draw_rect(Rect2(p, Vector2(8, 4)), Color("#a66a65") if reveal else Color("#817755"))
+		draw_rect(Rect2(p + Vector2(-7, 8), Vector2(4, 3)), Color("#8f5c57") if reveal else Color("#716b55"))
 	for i in 6:
 		var x := 929 + i * 12
 		draw_rect(Rect2(x, 218, 4, 37), Color("#6d6650"))
@@ -339,6 +375,7 @@ func _brine() -> void:
 	_prop(Rect2(727, 104, 110, 65), BRICK.darkened(0.28))
 	_label(Vector2(744, 136), "ШЛЮЗ", PAPER)
 	draw_line(Vector2(745, 169), Vector2(777, 148), RUST, 5)
+	draw_rect(Rect2(677, 361, 7, 5), Color("#88847c"), false, 1.0)
 
 
 func _pier() -> void:
@@ -357,7 +394,7 @@ func _pier() -> void:
 		draw_arc(Vector2(x, 172), 13.0, 0, TAU, 12, Color("#6a6459"), 2.0)
 		draw_arc(Vector2(x + 1, 171), 9.0, 0, TAU, 12, Color("#93836c"), 1.5)
 	_steps(Rect2(1420, 360, 45, 81))
-	if local.has(&"procession_done") and not local.has(&"sailboat"):
+	if (local.has(&"boat_dropped") or local.has(&"procession_done")) and not local.has(&"sailboat"):
 		_boat(Vector2(1354, 290))
 
 
@@ -367,11 +404,17 @@ func _ebb() -> void:
 	for i in 10:
 		var p := Vector2(79 + (i * 281) % 994, 303 + (i * 51) % 90)
 		draw_line(p, p + Vector2(26, 13), Color("#545248"), 4)
-	_car(Rect2(75, 185, 131, 50), false)
+	draw_set_transform(Vector2(425, 394), -0.20)
+	_car(Rect2(-48, -22, 96, 44), false)
+	draw_rect(Rect2(-39, -11, 78, 25), Color("#333e3d"))
+	draw_rect(Rect2(-35, -7, 70, 11), Color("#777668"))
+	draw_set_transform(Vector2.ZERO)
 	for i in 5:
-		var bone := Vector2(518 + 19 * i, 225 + i % 3 * 4)
+		var bone := Vector2(862 + 19 * i, 233 + i % 3 * 4)
 		draw_polyline(PackedVector2Array([bone + Vector2(1, 14), bone + Vector2(0, 3),
 			bone + Vector2(11, -13), bone + Vector2(25, -18)]), Color("#9a9c86"), 3)
+	_prop(Rect2(1079, 356, 57, 17), Color("#544c3f"))
+	_sigil(Vector2(1107, 362), 0.46, Color("#82735d"))
 	for i in 5:
 		var wreck := Vector2(852 + 17 * i, 538 - 6 * i)
 		draw_line(wreck, wreck + Vector2(44, -19), Color("#695850"), 7)
@@ -437,6 +480,8 @@ func _paper(position_at: Vector2, measure: Vector2) -> void:
 func _water(rect: Rect2, tint: Color) -> void:
 	draw_rect(rect, tint.darkened(0.28))
 	draw_rect(rect.grow(-5), tint)
+	if rect.size.x>135 and rect.size.y>60:
+		Detail.scatter(self,rect.grow(-28),"water",mini(78,int(rect.get_area()/3500)))
 	var field := maxi(8, mini(160, int(rect.get_area() / 680.0)))
 	for i in field:
 		var at := rect.position + Vector2(7 + fposmod(i * 149, rect.size.x - 14), 4 + fposmod(i * 67, rect.size.y - 8))

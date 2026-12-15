@@ -1,7 +1,9 @@
 extends Node2D
 
 const SAVE = preload("res://story/checkpoint_store.gd")
+const Manual = preload("res://story/manual_save.gd")
 const LINES = preload("res://story/forest/clearing_lines.gd")
+const Leaks = preload("res://story/forest/cabin_leaks.gd")
 const ART = preload("res://story/forest/wreck_art.gd")
 const OVERLAY = preload("res://story/street/travel_overlay.gd")
 const METER = preload("res://story/forest/sanity_meter.gd")
@@ -10,42 +12,41 @@ const MARINA = preload("res://story/characters/marina.tscn")
 const GLOW = preload("res://assets/lighting/lantern_light.png")
 const BREAKING = preload("res://story/forest/wreck_breaking.gdshader")
 const PERCEPTION = preload("res://story/forest/perception_audio.gd")
-const SPAWN := Vector2(-324, 111)
+const SPAWN := Vector2(-377, 10)
 const REACH := 55.0
-const TARGETS := {
-	&"door": Rect2(-438, 84, 67, 93), &"hatch": Rect2(382, -67, 47, 91),
-	&"seat": Rect2(-106, -147, 80, 78), &"window": Rect2(39, -224, 50, 38),
-	&"prints": Rect2(-139, -14, 255, 49), &"panel": Rect2(306, -56, 68, 114),
-	&"sigil": Rect2(253, -226, 53, 22), &"ring": Rect2(-255, 73, 81, 91),
-}
+const TARGETS := ART.TARGETS
 const MARINA_OPENING := [
-	["Марина", "Ты пришёл."], ["Джошуа", "Тебя здесь нет. Тебя здесь нет."],
-	["Марина", "Ты не был в самолёте, Джош. Ты должен был быть в самолёте."],
+	["Марина", "Вот ты и пришёл."],
+	["Джошуа", "Марина?.."],
+	["Марина", "Лили всё поглядывала на дверь. До самого взлёта верила, что ты успеешь."],
 ]
-const CHOICES := ["Я знаю. Прости.", "Эрни вызвал меня. У меня было дело.", "Промолчать."]
-const REPLIES := ["«Прости» говорят те, кто не промок.", "У тебя всегда было дело.", "Ты так и не смог это сказать."]
+const CHOICES := ["Прости. Я должен был лететь с вами.", "Эрни вызвал меня. Я не мог уйти.", "Промолчать."]
+const REPLIES := [
+	"Я тоже тебя ждала, Джош.",
+	"Я так ей и сказала. «Папа на работе».",
+	"Знаешь, что я ей сказала? «Ещё пять минут».",
+]
 const LAST_WORDS := [
-	["Марина", "Там так громко. Вода ни на минуту не замолкает."],
-	["Джошуа", "Где Лили? Марина. Где она?"],
-	["Марина", "Не отдавай её им."],
-	["Марина", "Посмотри вниз, Джош. Посмотри, как смотрела бы она."],
+	["Джошуа", "Где Лили? Ты её слышишь?"],
+	["Марина", "Иногда. Когда вода стихает."],
+	["Марина", "Не отдавай её им, Джош."],
+	["Джошуа", "Кому?"],
+	["Марина", "Присядь, Джош. Видишь щель в полу? Лили сразу её заметила."],
 ]
 const WHALE := [
-	"Под ногами шатается панель. Из щели тянет холодом.",
-	"Что-то застряло внизу. Дерево, гладкое от прикосновений.",
-	"Кит. Я вырезал его на её пятый день рождения. Левой рукой, кое-как. Она всё равно его любила.",
-	"Он сухой. Два года в разбитом самолёте под дождём, а он сухой.",
-	"На брюшке свежий надрез. Спираль.",
-	"Кто-то держал его совсем недавно. Лили?..",
+	"Панель шатается. Под ней что-то есть…",
+	"Лилин кит. Я вырезал его к её пятилетию. Один плавник так и остался кривым.",
+	"Сухой. Как он мог остаться сухим за два года?",
+	"На брюшке свежая спираль. Стружка ещё в бороздках. Когда я дарил его Лили, знака не было.",
 ]
 const FLAVOUR := {
-	&"door": ["Он ещё снаружи. Через щель слышно, как он дышит.", "Только не туда."],
-	&"hatch": ["Задний люк заклинило при ударе. С моей стороны его не открыть.", "Заклинило."],
-	&"seat": ["Сиденье насквозь мокрое. Вокруг всё сухо.", "Всё ещё мокрое."],
-	&"window": ["Трещина через всё стекло. Как на фотографии у меня на столе.", "Треснуло."],
-	&"prints": ["Следы ладоней. Маленькие, в сырой грязи. Ведут к месту 3А.", "Маленькие ладони. В сторону 3А."],
-	&"sigil": ["На стене спираль, а поверх неё слой краски. Кто стал бы закрашивать её здесь?", "Спираль под краской."],
-	&"ring": ["Тонкое золотое кольцо. Царапина там, где она прищемила его дверцей…", "Всего лишь язычок от банки."],
+	&"door": ["За дверью кто-то дышит. Он ещё там.", "Только не туда."],
+	&"hatch": ["Раму перекосило. Этот люк не открыть.", "Заклинило."],
+	&"seat": ["Кресло 3А промокло насквозь. А соседнее сухое.", "Всё ещё мокрое."],
+	&"window": ["Трещина через всё стекло. А за ней мелькает красный свет.", "Отсюда почти ничего не видно."],
+	&"prints": ["Маленькие отпечатки ладоней в грязи. Кто-то полз к креслу 3А.", "Следы ведут к 3А."],
+	&"sigil": ["Под краской видны бороздки. Кто-то пытался закрасить спираль.", "Спираль под краской."],
+	&"ring": ["Маринино кольцо? Даже царапина на месте…", "Просто язычок от банки."],
 }
 
 @onready var player = $Joshua
@@ -53,8 +54,8 @@ const FLAVOUR := {
 @onready var camera: Camera2D = $Camera
 @onready var dialogue = $Dialogue/DialogueUI
 @onready var rain: AudioStreamPlayer = $Rain
+var focus := 0.0
 var art := ART.new()
-var view: SubViewport
 var overlay := OVERLAY.new()
 var meter := METER.new()
 var cue := CUE.new()
@@ -78,6 +79,7 @@ func _ready() -> void:
 	sanity = clampi(int(snapshot.get("sanity", 25)), 1, 25)
 	attitude = snapshot.get("ernie_first_call_attitude", "")
 	flask_drank = snapshot.get("flask_drank", false)
+	var manual := Manual.take(self, SAVE.WRECK)
 	_build_art()
 	_make_breaking_layer()
 	_add_collision()
@@ -87,6 +89,8 @@ func _ready() -> void:
 	player.set_controls_enabled(false)
 	player.get_node("Camera2D").enabled = false
 	camera.make_current()
+	get_viewport().size_changed.connect(_frame_cabin)
+	_frame_cabin()
 	add_child(overlay)
 	overlay.hint.text = "Найдите выход"
 	overlay.hint.hide()
@@ -96,9 +100,28 @@ func _ready() -> void:
 	add_child(hearing)
 	hearing.attach(meter)
 	add_child(cue)
+	cue.z_index = -1
 	rain.finished.connect(rain.play)
 	rain.play()
-	await _encounter()
+	if manual.is_empty():
+		await _encounter()
+	else:
+		Manual.place(player, manual)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		_set_distortion(0.42)
+		if player.test_move(player.global_transform, Vector2.ZERO, null, 0.08, true):
+			var aisle := Vector2(clampf(feet.global_position.x, -387.0, 395.0), SPAWN.y)
+			player.position += aisle - feet.global_position
+		art.revealed = marina_seen
+		art.opened = has_whale
+		art.ring_known = examined.has(&"ring")
+		art.spiral_known = examined.has(&"sigil")
+		_redraw_art()
+		overlay.hint.text = "Проползите через щель" if has_whale else "Найдите выход"
+		overlay.hint.show()
+		await overlay.fade_to(0.0, 0.45)
+		_set_busy(false)
 
 
 func _process(delta: float) -> void:
@@ -107,14 +130,15 @@ func _process(delta: float) -> void:
 	passing.position.x = lerpf(-280, 258, phase / 2.6)
 	passing.energy = sin(PI * phase / 2.6) * 0.85 if phase < 2.6 else 0.0
 	if is_instance_valid(marina):
-		marina.modulate.a = 0.76 + sin(window_time * 10.25) * 0.08 + sin(window_time * 3.1) * 0.05
+		marina.modulate.a = 0.88 + sin(window_time * 3.1) * 0.07
 	var next: StringName = &"" if busy else _nearest()
-	if target == next:
-		return
-	target = next
-	cue.visible = next != &""
-	if cue.visible:
-		cue.configure(TARGETS[target], 4)
+	if target != next:
+		target = next
+		cue.visible = next != &""
+		if cue.visible:
+			cue.configure(TARGETS[target], 4)
+			cue.caption_at.x = clampf(cue.caption_at.x, -448, 448)
+	cue.clear_player(feet.global_position, -250.0)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -131,7 +155,10 @@ func _nearest() -> StringName:
 	var best := REACH * REACH
 	var nearest := &""
 	for id: StringName in TARGETS:
-		if id in [&"prints", &"panel"] and not marina_seen:
+		if id in [&"prints", &"panel", &"ring"] and not marina_seen:
+			continue
+		# The service gap behind row 3 is narrow. At the wall, inspect the glass.
+		if id == &"seat" and feet.global_position.y < TARGETS[&"seat"].position.y:
 			continue
 		var rect: Rect2 = TARGETS[id]
 		var distance := feet.global_position.distance_squared_to(feet.global_position.clamp(rect.position, rect.end))
@@ -141,29 +168,48 @@ func _nearest() -> StringName:
 	return nearest
 
 
+func _frame_cabin() -> void:
+	_focus_on_seat(focus)
+
+
+func _focus_on_seat(value: float) -> void:
+	focus = value
+	var ratio := get_viewport_rect().size / (-ART.ORIGIN * 2.0)
+	var amount := value * Presentation.motion
+	camera.zoom = Vector2.ONE * minf(ratio.x, ratio.y) * (1.0 + 0.22 * amount)
+	camera.position = Vector2(9, -51) * amount
+
+
 func _encounter() -> void:
 	await overlay.fade_to(0.0, 0.85)
-	await _say(LINES.thoughts(["Внутри. Дверь закрылась. Не дыши."]))
+	await _say(LINES.thoughts(["Тише… Он за дверью."]))
 	var flash := create_tween()
 	flash.tween_method(_set_distortion, 0.0, 1.0, 0.32)
 	flash.tween_interval(0.38)
 	flash.tween_method(_set_distortion, 1.0, 0.82, 0.48)
 	await flash.finished
-	await _say(LINES.thoughts(["Рёв двигателя. Марина вцепилась в подлокотник. Лили считает вслух.",
-		"Меня не было в самолёте. Откуда я это помню?"]))
+	await _say(LINES.thoughts(["Сквозь рёв моторов слышу, как Лили считает вслух. Марина вцепилась в подлокотник.",
+		"Но меня здесь не было. Откуда я это помню?"]))
 	marina = MARINA.instantiate()
-	marina.position = Vector2(-65, -76)
+	marina.position = ART.ORIGIN + ART.WET_POSITION + Vector2(60, 48)
 	marina.set("initial_pose", &"idle_seated")
 	add_child(marina)
+	marina.get_node("AnimatedSprite2D").flip_h = true
 	marina.z_index = 2
 	hearing.set_underwater(true)
-	await get_tree().create_timer(0.65, false).timeout
+	_fade_marina(0.0)
+	var appear := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	appear.tween_method(_focus_on_seat, 0.0, 1.0, 1.55)
+	appear.tween_method(_fade_marina, 0.0, 1.0, 1.05).set_delay(0.28)
+	await appear.finished
 	await _say(MARINA_OPENING)
 	dialogue.choose(CHOICES)
 	var answer: int = await dialogue.choice_selected
 	await _say([["Марина", REPLIES[answer]]] + LAST_WORDS)
-	var vanish := create_tween()
-	vanish.tween_method(_fade_marina, 1.0, 0.0, 0.45)
+	var vanish := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	vanish.tween_method(_focus_on_seat, 1.0, 0.0, 1.15)
+	vanish.tween_method(_set_distortion, 0.82, 0.42, 1.05)
+	vanish.tween_method(_fade_marina, 1.0, 0.0, 0.8)
 	await vanish.finished
 	hearing.set_underwater(false)
 	marina.queue_free()
@@ -178,7 +224,6 @@ func _encounter() -> void:
 
 func _fade_marina(value: float) -> void:
 	if is_instance_valid(marina):
-		marina.self_modulate.a = value
 		marina.get_node("AnimatedSprite2D").self_modulate.a = value
 
 
@@ -218,6 +263,8 @@ func _inspect_flavour(id: StringName) -> void:
 	examined[id] = true
 	if id == &"sigil":
 		CaseJournal.record_optional(&"wreck_wall")
+		art.spiral_known = true
+		_redraw_art()
 	elif id == &"prints":
 		CaseJournal.record_optional(&"wreck_prints")
 	if id == &"ring":
@@ -226,7 +273,7 @@ func _inspect_flavour(id: StringName) -> void:
 		player.lantern_light.show()
 		art.ring_known = true
 		_redraw_art()
-		await _say(LINES.thoughts(["Нет. Это язычок от банки. Ржавый насквозь.", "Соберись, Джош."]))
+		await _say(LINES.thoughts(["Нет. Ржавый язычок от банки."]))
 	if id in [&"ring", &"sigil"]:
 		sanity = maxi(1, sanity - 5)
 		meter.display_sanity(sanity)
@@ -246,25 +293,14 @@ func _say(lines: Array) -> void:
 
 
 func _build_art() -> void:
-	view = SubViewport.new()
-	view.size = Vector2i(620, 370)
-	view.disable_3d = true
-	view.render_target_update_mode = SubViewport.UPDATE_ONCE
-	add_child(view)
-	art.position = Vector2(view.size) * 0.5
-	art.scale = Vector2(0.5, 0.5)
-	view.add_child(art)
-	var background := Sprite2D.new()
-	background.texture = view.get_texture()
-	background.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	background.scale = Vector2(2, 2)
-	background.z_index = -3
-	add_child(background)
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	art.z_index = -3
+	add_child(art)
+	add_child(Leaks.new())
 
 
 func _redraw_art() -> void:
 	art.queue_redraw()
-	view.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 func _make_breaking_layer() -> void:
@@ -286,9 +322,12 @@ func _make_breaking_layer() -> void:
 func _add_collision() -> void:
 	var body := StaticBody2D.new()
 	add_child(body)
-	var bounds := [Rect2(-464, -270, 928, 74), Rect2(-464, 196, 928, 77),
-		Rect2(-484, -199, 77, 399), Rect2(406, -199, 77, 399)]
-	bounds.append_array(ART.SEATS)
+	var bounds := [Rect2(-464, -268, 928, 58), Rect2(-464, 205, 928, 68),
+		Rect2(-484, -211, 68, 421), Rect2(419, -211, 67, 421)]
+	for point in ART.seat_positions():
+		bounds.append(ART.seat_base(point))
+	for bag in ART.CASES:
+		bounds.append(Rect2(ART.ORIGIN + bag - Vector2(21, 11), Vector2(42, 27)))
 	for rect: Rect2 in bounds:
 		var shape := RectangleShape2D.new()
 		shape.size = rect.size
@@ -304,7 +343,7 @@ func _place_lights() -> void:
 	passing.color = Color("#e45562")
 	passing.texture_scale = 1.65
 	add_child(passing)
-	for point in [Vector2(-96, -99), Vector2(299, 8), Vector2(-330, 100)]:
+	for point in [Vector2(20, -160), Vector2(365, 92), Vector2(-380, 18)]:
 		var light := PointLight2D.new()
 		light.texture = GLOW
 		light.texture_scale = 1.4

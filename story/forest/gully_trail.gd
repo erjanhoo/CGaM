@@ -4,16 +4,16 @@ const Layout := preload("res://story/forest/trail_layout.gd")
 const Art := preload("res://story/forest/trail_art.gd")
 const Lines := preload("res://story/forest/trail_lines.gd")
 const Save := preload("res://story/checkpoint_store.gd")
+const Manual = preload("res://story/manual_save.gd")
 const Overlay := preload("res://story/street/travel_overlay.gd")
 const Meter := preload("res://story/forest/sanity_meter.gd")
 const Cue := preload("res://story/interaction_cue.gd")
-const Weather := preload("res://story/forest/forest_weather.gdshader")
+const Weather := preload("res://story/street/street_rain.gdshader")
 const Distortion := preload("res://story/forest/gully_distortion.gdshader")
 const Glow := preload("res://assets/lighting/lantern_light.png")
 const THUD := preload("res://assets/audio/reconstruction_chime.wav")
 const Perception := preload("res://story/forest/perception_audio.gd")
 const RAIN_VOLUME := -28.0
-const HIDE_SECONDS := 12.0
 const REACH := 67.0
 const INSPECTABLES := {
 	&"sign": Layout.SIGN, &"log": Layout.LOG, &"stump": Layout.STUMP, &"sigil": Layout.SIGIL,
@@ -29,13 +29,14 @@ enum Phase { TRAIL, PATROL, HIDE }
 @onready var rain: AudioStreamPlayer = $Rain
 
 var overlay := Overlay.new()
+var stones := preload("res://story/forest/stone_lure.gd").new()
 var meter := Meter.new()
 var cue := Cue.new()
 var marker := PointLight2D.new()
 var glimmer := PointLight2D.new()
+var weather := ShaderMaterial.new()
 var pressure := ShaderMaterial.new()
 var sting := AudioStreamPlayer.new()
-var light_status: Label
 var panel_hint: Label
 var hint_timer := 0.0
 
@@ -55,8 +56,9 @@ var lantern_seen := false
 var backtrack_warned := false
 var inspected: Dictionary = {}
 var respawn_count := 0
-var hide_left := HIDE_SECONDS
 var seconds_here := 0.0
+var clues := preload("res://story/forest/trail_clues.gd").new()
+var visions := preload("res://story/forest/forest_visions.gd").new()
 var target: StringName = &""
 
 
@@ -66,20 +68,32 @@ func _ready() -> void:
 	attitude = snapshot.get("ernie_first_call_attitude", "")
 	flask_drank = snapshot.get("flask_drank", false)
 	checkpoint_sanity = sanity
+	var manual := Manual.take(self, Save.TRAIL)
 	_add_background()
+	add_child(preload("res://story/forest/forest_weather.gd").new())
+	add_child(clues)
+	dialogue.line_started.connect(clues.on_line)
 	_add_terrain()
 	_add_weather()
 	_add_ui()
+	add_child(stones)
+	stones.setup(player, patrol, overlay)
 	_add_lighting()
 	add_child(cue)
+	cue.z_index = -1
 	_place_player(checkpoint_position)
 	player.set_controls_enabled(false)
-	camera.zoom = Vector2(1.13, 1.13)
+	_fit_camera()
+	get_viewport().size_changed.connect(_fit_camera)
 	camera.limit_left = 0
 	camera.limit_top = 0
 	camera.limit_right = Layout.SIZE.x
 	camera.limit_bottom = Layout.SIZE.y
 	camera.reset_smoothing()
+	if not manual.is_empty():
+		Manual.place(player, manual)
+		_restore_trail(manual.get("progress", {}).get("patrol", {}))
+		stones.restore(manual.get("progress", {}).get("stones", {}))
 	rain.volume_db = RAIN_VOLUME
 	rain.finished.connect(rain.play)
 	rain.play()
@@ -94,8 +108,35 @@ func _ready() -> void:
 	hearing.attach(meter)
 	_update_ui()
 	await overlay.fade_to(0.0, 0.8)
-	await _say(Lines.thoughts(Lines.PATH_LINES))
+	if manual.is_empty():
+		await _say(Lines.thoughts(Lines.PATH_LINES))
 	_set_busy(false)
+
+
+func _fit_camera() -> void:
+	var size := get_viewport_rect().size
+	camera.zoom = Vector2.ONE * maxf(size.x / 1080.0, size.y / float(Layout.SIZE.y))
+
+
+func _restore_trail(saved_patrol: Dictionary) -> void:
+	# Older saves allowed walking over the hull and the base of the sign.
+	var half_size: Vector2 = (feet.shape as RectangleShape2D).size * player.scale * 0.5
+	var footprint := Rect2(feet.global_position - half_size, half_size * 2.0)
+	for block: Rect2 in Layout.WRECK_FOOTPRINTS + Layout.PROPS:
+		if footprint.intersects(block):
+			_place_player(checkpoint_position)
+			camera.reset_smoothing()
+			break
+	if phase == Phase.HIDE:
+		var route := PackedVector2Array(Layout.WRECK_SEARCH if saved_patrol.get("looping", false) else Layout.APPROACH)
+		if saved_patrol.get("route", PackedVector2Array()) != route:
+			patrol.begin_patrol(PackedVector2Array(Layout.APPROACH), 0, Vector2.DOWN, false)
+			return
+	patrol.restore_patrol(saved_patrol)
+
+
+func capture_manual_progress() -> Dictionary:
+	return {"patrol": patrol.capture_patrol(), "stones": stones.snapshot()}
 
 
 func _physics_process(delta: float) -> void:
@@ -112,20 +153,16 @@ func _physics_process(delta: float) -> void:
 	if _check_story():
 		return
 
-	patrol.advance(delta)
-	if phase != Phase.TRAIL and patrol.observe(feet.global_position, flashlight, delta, phase == Phase.HIDE):
+	if phase == Phase.HIDE and not patrol.active:
+		patrol.begin_patrol(PackedVector2Array(Layout.WRECK_SEARCH), 0, Vector2.LEFT)
+	if phase != Phase.TRAIL and patrol.tick(feet.global_position, flashlight, player.get_real_velocity(), delta):
 		_recover(false)
-		return
-
-	if phase == Phase.HIDE:
-		hide_left -= delta
-		if hide_left <= 0.0:
-			_recover(false)
 
 
 func _process(delta: float) -> void:
+	weather.set_shader_parameter("seconds", seconds_here)
 	hint_timer = maxf(0.0, hint_timer - delta)
-	panel_hint.visible = not busy and hint_timer > 0.0
+	panel_hint.visible = not busy and hint_timer > 0.0 and target != &"door"
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -152,7 +189,7 @@ func _update_darkness(delta: float, flashlight: bool) -> bool:
 
 	darkness += delta
 	darkness_streak += delta
-	if not darkness_hint_shown and darkness_streak >= 2.0:
+	if phase != Phase.HIDE and not darkness_hint_shown and darkness_streak >= 2.0:
 		darkness_hint_shown = true
 		_teach_darkness()
 		return true
@@ -220,7 +257,7 @@ func _show_lantern() -> void:
 	patrol.begin_patrol(PackedVector2Array(Layout.PATROL))
 	await _say(Lines.thoughts(Lines.LANTERN))
 	CaseJournal.record(&"figure")
-	_show_hint("Фонарь выдаёт вас издалека. Вблизи он схватит вас даже в темноте.", 6.0)
+	_show_hint("Он видит свет и слышит бег. Скройтесь за деревом или отвлеките его камнем.", 7.0)
 	_set_sanity(-10)
 	if sanity <= 0:
 		_recover(true)
@@ -234,23 +271,24 @@ func _start_edge() -> void:
 	checkpoint_position = Layout.EDGE_CHECKPOINT
 	checkpoint_sanity = sanity
 	backtrack_warned = false
-	hide_left = HIDE_SECONDS
+	stones.reset()
 	patrol.stop_patrol()
 	patrol.hide()
 	_update_ui()
 	var pan := create_tween().set_trans(Tween.TRANS_SINE)
-	pan.tween_property(camera, "offset", Vector2(119, 111), 1.15)
+	# Pan the camera node so its limits still apply at the bottom of the ravine.
+	var origin := camera.position
+	pan.tween_property(camera, "position", origin + Vector2(119, 111) / player.scale, 1.15)
 	pan.tween_interval(0.28)
-	pan.tween_property(camera, "offset", Vector2.ZERO, 0.7)
+	pan.tween_property(camera, "position", origin, 0.7)
 	await pan.finished
 	await _say(Lines.thoughts(Lines.EDGE))
 	_begin_hide()
 
 
 func _begin_hide() -> void:
-	hide_left = HIDE_SECONDS
 	patrol.begin_patrol(PackedVector2Array(Layout.APPROACH), 0, Vector2.DOWN, false)
-	_show_hint("Спуститесь к фюзеляжу и нажмите E у открытой двери.", 4.5)
+	_show_hint("С погашенным фонарём спуститесь к двери самолёта.", 6.0)
 	_set_busy(false)
 
 
@@ -282,6 +320,7 @@ func _recover(collapsed: bool) -> void:
 	_set_sanity(0)
 	darkness = 0.0
 	darkness_streak = 0.0
+	stones.reset()
 	patrol.reset_detection()
 	patrol.stop_patrol()
 	patrol.hide()
@@ -289,10 +328,10 @@ func _recover(collapsed: bool) -> void:
 		patrol.begin_patrol(PackedVector2Array(Layout.PATROL), 2, Vector2.LEFT)
 	await overlay.fade_to(0.0, 0.60)
 	if collapsed:
-		await _say(Lines.thoughts(["Я потерял сознание. Теперь я снова там, откуда пришёл."]))
+		await _say(Lines.thoughts(["Сколько я тут пролежал?.. Надо включить фонарь."]))
 	if phase == Phase.HIDE:
 		if not collapsed:
-			await _say(Lines.thoughts(["Он идёт. Скорее внутрь."]))
+			await _say(Lines.thoughts(["В следующий раз погашу фонарь и обойду его подальше."]))
 		_begin_hide()
 		return
 
@@ -308,25 +347,27 @@ func _inspect(id: StringName) -> void:
 	var items: Array
 	match id:
 		&"sign":
-			items = ["Закрыто. Конечно."] if seen else ["ТРОПА К ОВРАГУ — ЗАКРЫТО. Кто-то соскрёб половину последнего слова."]
+			items = ["Закрыто. Конечно."] if seen else ["«Тропа к оврагу закрыта». Последнее слово кто-то пытался соскоблить."]
 		&"log":
-			items = ["Морские ракушки. Посреди леса."] if seen else ["Поваленный дуб. На нижней стороне — ракушки. До моря две мили."]
-			if meter.level < 3 and not seen:
-				items.append("Они открываются и закрываются. Нет. Показалось.")
+			items = ["Морские ракушки. Посреди леса."] if seen else ["На стволе морские ракушки. А до моря две мили."]
+			if sanity < 70 and not seen:
+				items.append("Одна только что открылась… Или показалось?")
 		&"stump":
-			items = ["Кости указывают на восток."] if seen else ["На пне огарки свечей и рыбьи кости. Все хребты направлены на восток. К морю."]
-			if meter.level < 3 and not seen:
-				items.append("Они ещё мокрые. Будто их только вынули из воды.")
+			items = ["Кости указывают на восток."] if seen else ["Огарки свечей и рыбьи кости. Все хребты выложены в ряд, хвостами к морю."]
+			if sanity < 70 and not seen:
+				items.append("Клянусь, один из хвостов дёрнулся.")
 		&"sigil":
-			items = ["Старше крушения?"] if seen else ["Та же спираль. Кора уже затянула края. Они приходят сюда много лет."]
-			if meter.level < 3 and not seen:
-				items.append("Спираль крутится. Не смотри.")
+			items = ["Старше крушения?"] if seen else ["Спираль как на дубе. Только здесь края давно заросли корой."]
+			if sanity < 70 and not seen:
+				items.append("Кажется, она вращается…")
 	if not _flashlight_is_on() and not _close_enough(INSPECTABLES[id], 30.0):
 		items = ["Отсюда не разглядеть. Надо подойти или включить фонарь."]
 		seen = true
 
 	_set_busy(true)
+	clues.inspecting = id
 	await _say(Lines.thoughts(items))
+	clues.clear_inspection()
 	if not seen:
 		inspected[id] = true
 		if id in [&"stump", &"sigil"]:
@@ -356,11 +397,18 @@ func _say(lines: Array) -> void:
 func _set_sanity(change: int) -> void:
 	sanity = clampi(sanity + change, 0, 100)
 	meter.display_sanity(sanity)
-	var amount: float = [1.0, 1.0, 0.34, 0.0][meter.level]
+	var amount := 0.0 if sanity >= 70 else (.28 if sanity > 33 else (.61 if sanity > 14 else .98))
 	pressure.set_shader_parameter("strain", amount)
 
 
 func _show_hint(message: String, duration: float = 4.5) -> void:
+	if phase == Phase.HIDE:
+		# Leave the hatch at the lower right visible throughout the reveal.
+		panel_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+		panel_hint.offset_left = 20
+		panel_hint.offset_right = 435
+		panel_hint.offset_top = -115
+		panel_hint.offset_bottom = -59
 	panel_hint.text = message
 	hint_timer = duration
 
@@ -377,14 +425,14 @@ func _sync_target() -> void:
 			if distance < best:
 				next = id
 				best = distance
-	if next == target:
-		return
-
-	target = next
-	cue.visible = target != &""
-	if cue.visible:
-		var bounds: Rect2 = Layout.DOOR_RECT if target == &"door" else INSPECTABLES[target]
-		cue.configure(bounds, 4.0)
+	if next != target:
+		target = next
+		cue.visible = target != &""
+		if cue.visible:
+			cue.configure(Layout.DOOR_RECT if target == &"door" else INSPECTABLES[target], 4.0)
+			if target == &"stump":
+				cue.border = Transform2D(0, Layout.STUMP_ORIGIN) * PackedVector2Array(Layout.STUMP_OUTLINE)
+	cue.clear_player(feet.global_position)
 
 
 func _distance_to(bounds: Rect2) -> float:
@@ -405,15 +453,11 @@ func _place_player(ground_position: Vector2) -> void:
 func _update_ui() -> void:
 	var objective := "Идите по следам на восток"
 	if phase == Phase.HIDE:
-		objective = "СПРЯЧЬТЕСЬ • %02d" % ceili(maxf(0.0, hide_left))
+		objective = "Укройтесь в обломках самолёта"
 		if target == &"door":
-			objective = "E — спрятаться • %02d" % ceili(maxf(0.0, hide_left))
+			objective = "E — укрыться в фюзеляже"
 	if overlay.hint.text != objective:
 		overlay.hint.text = objective
-
-	var light_text := "F • Фонарь: вкл." if _flashlight_is_on() else "F • Фонарь: выкл."
-	if light_status.text != light_text:
-		light_status.text = light_text
 
 
 func _update_lighting(flashlight: bool) -> void:
@@ -427,7 +471,6 @@ func _add_ui() -> void:
 	add_child(overlay)
 	overlay.add_child(meter)
 	overlay.move_child(meter, overlay.black.get_index())
-	light_status = _label(Vector2(20, 141), Vector2(168, 26), 16)
 	panel_hint = _label(Vector2.ZERO, Vector2(610, 56), 19)
 	panel_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	panel_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
@@ -460,21 +503,12 @@ func _label(position_at: Vector2, size_at: Vector2, font_size: int) -> Label:
 
 
 func _add_background() -> void:
-	var canvas := SubViewport.new()
-	canvas.size = Layout.SIZE / 2
-	canvas.disable_3d = true
-	canvas.render_target_update_mode = SubViewport.UPDATE_ONCE
-	add_child(canvas)
 	var art := Art.new()
-	art.scale = Vector2(0.5, 0.5)
-	canvas.add_child(art)
-	var background := Sprite2D.new()
-	background.texture = canvas.get_texture()
-	background.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	background.centered = false
-	background.scale = Vector2(2, 2)
-	background.z_index = -3
-	add_child(background)
+	art.z_index = -3
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(art)
+	add_child(visions)
+	visions.attach(art, patrol)
 
 
 func _add_terrain() -> void:
@@ -482,8 +516,9 @@ func _add_terrain() -> void:
 	terrain.collision_layer = 3
 	add_child(terrain)
 	var blocks: Array = Layout.BOUNDARIES + Layout.TREE_BLOCKS
-	blocks.append(Layout.WRECK_BODY)
-	blocks.append(Layout.LOG.grow(-3))
+	blocks.append_array(Layout.WRECK_FOOTPRINTS)
+	blocks.append_array(Layout.PROPS)
+	patrol.configure(blocks)
 	for bounds: Rect2 in blocks:
 		var shape := RectangleShape2D.new()
 		shape.size = bounds.size
@@ -505,9 +540,14 @@ func _add_weather() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 5
 	add_child(layer)
-	var mat := ShaderMaterial.new()
-	mat.shader = Weather
-	_full_rect(layer, mat)
+	weather.shader = Weather
+	weather.set_shader_parameter("gully", true)
+	var drops := ColorRect.new()
+	drops.material = weather
+	drops.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	drops.size = Vector2(Layout.SIZE)
+	drops.z_index = 3
+	add_child(drops)
 	pressure.shader = Distortion
 	var update_motion := func(): pressure.set_shader_parameter("motion_scale", Presentation.motion)
 	Presentation.updated.connect(update_motion)

@@ -10,8 +10,10 @@ const ErnieCall = preload("res://story/ernie_call.gd")
 const TravelOverlay = preload("res://story/street/travel_overlay.gd")
 const Cue = preload("res://story/interaction_cue.gd")
 const OUTSIDE = "res://story/street/apartment_street.tscn"
+const EXIT_DOOR := Rect2(-461, -272, 92, 148)
 const SkipButton = preload("res://story/hold_to_skip.gd")
 const Save = preload("res://story/checkpoint_store.gd")
+const Manual = preload("res://story/manual_save.gd")
 
 @export var player: JoshuaController
 @export var interaction_origin: Node2D
@@ -87,8 +89,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _near_apartment_door() -> bool:
-	var feet := interaction_origin.global_position
-	return feet.y > 218.0 and absf(feet.x) < 76.0
+	var threshold := Vector2(EXIT_DOOR.get_center().x, EXIT_DOOR.end.y)
+	return interaction_origin.global_position.distance_to(threshold) <= 84.0
 
 
 func _leave_apartment() -> void:
@@ -148,6 +150,10 @@ func _reveal_apartment(skipped := false) -> void:
 
 func _resume_apartment(checkpoint: StringName) -> void:
 	phase = Phase.REVEAL
+	var manual := Manual.take(get_parent(), checkpoint)
+	if not manual.is_empty():
+		Manual.place(player, manual)
+		$"../JoshuaRoom".restore_walkable_position()
 	await _fade_into_apartment(0.55)
 	if checkpoint == Save.AFTER_CALL:
 		var snapshot := Save.latest_snapshot()
@@ -183,7 +189,7 @@ func _ring_after_delay() -> void:
 	await get_tree().create_timer(ring_delay_seconds, false).timeout
 	phase = Phase.RINGING
 	phone.start_ringing()
-	cue.configure(Rect2(phone.position + Vector2(-29, -19), Vector2(58, 38)), 4.0)
+	cue.configure(Rect2(phone.position + Vector2(-16, -16), Vector2(32, 32)), 3.0)
 	travel.hint.text = "Ответьте на звонок"
 	travel.hint.show()
 
@@ -209,6 +215,8 @@ func _show_forest_objective() -> void:
 	ernie_first_call_completed = true
 	current_objective = Save.FOREST_OBJECTIVE
 	phase = Phase.COMPLETE
-	cue.configure(Rect2(-42, 284, 84, 34), 2.0)
-	travel.hint.text = "Выйдите из квартиры"
+	cue.z_index = -1
+	cue.configure(EXIT_DOOR, 3.0)
+	cue.caption_at = Vector2(EXIT_DOOR.end.x + 56, EXIT_DOOR.position.y + 40)
+	travel.hint.text = "Выйдите через дверь у стола"
 	travel.hint.show()

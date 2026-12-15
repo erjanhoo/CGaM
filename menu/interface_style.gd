@@ -6,6 +6,20 @@ const IVORY := Color("#efe6d6")
 const MUTED := Color("#b8ad9c")
 const EDGE := Color("#715943")
 const SURFACE := Color("#17171c")
+const HUD_ORIGIN := Vector2(20, 20)
+const HUD_WIDTH := 204.0
+const HUD_GAP := 4.0
+const SANITY_HEIGHT := 40.0
+const LANTERN_HEIGHT := 27.0
+const HUD_GOLD := Color("#af834d")
+const HUD_INK := Color("#ebe0c7")
+const HUD_SURFACE := Color("#14131aee")
+
+
+static func draw_hud_frame(panel: Control, border := HUD_GOLD) -> void:
+	panel.draw_rect(Rect2(Vector2(3, 3), panel.size), Color("#090b13af"))
+	panel.draw_rect(Rect2(Vector2.ZERO, panel.size), HUD_SURFACE)
+	panel.draw_rect(Rect2(Vector2.ONE, panel.size - Vector2(2, 2)), border, false, 1.5)
 
 
 static func frame(fill: Color, border: Color, inset := 0.0, radius := 3) -> StyleBoxFlat:
