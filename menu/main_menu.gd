@@ -153,7 +153,9 @@ func _quit_game() -> void:
 	transitioning = true
 	await _fade_to(1.0, 0.28)
 	nocturne.stop()
-	await get_tree().process_frame
+	get_node("/root/Soundscape").silence_for_exit()
+	# Allow the audio mixer to retire its Vorbis playback buffers before shutdown.
+	await get_tree().create_timer(0.12, true, false, true).timeout
 	get_tree().quit()
 
 

@@ -4,8 +4,8 @@ const Save = preload("res://story/checkpoint_store.gd")
 const Lines = preload("res://story/forest/dawn_lines.gd")
 const Art = preload("res://story/forest/ending_car_art.gd")
 const Overlay = preload("res://story/street/travel_overlay.gd")
-const Door = preload("res://assets/audio/door_close_placeholder.wav")
-const Rain = preload("res://assets/audio/apartment_rain.wav")
+const Door = preload("res://assets/audio/coast/latch.wav")
+const Rain = preload("res://assets/audio/coast/rain.ogg")
 const MENU := "res://menu/MainMenu.tscn"
 const STATE := &"chapter_ending_state"
 

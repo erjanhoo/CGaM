@@ -3,7 +3,7 @@ extends Node2D
 # The 1672×941 plate is framed in world units, with the origin at its centre.
 const PLATE = preload("res://story/street/home_overhead.png")
 const WEATHER = preload("res://story/street/street_rain.gdshader")
-const RAIN = preload("res://assets/audio/apartment_rain.wav")
+const RAIN = preload("res://assets/audio/coast/rain.ogg")
 const Cue = preload("res://story/interaction_cue.gd")
 const SIZE := Vector2(1044, 588)
 const WALKABLE := Rect2(-476, -198, 983, 474)

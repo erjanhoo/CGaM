@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 SoundMix="*res://menu/sound_mix.gd"
+Soundscape="*res://menu/soundscape.gd"
 Presentation="*res://menu/presentation.gd"
 CaseJournal="*res://story/case_journal.gd"
 GamePause="*res://story/game_pause.gd"

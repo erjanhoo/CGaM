@@ -177,8 +177,8 @@ func _ready():
 		hum.play()
 	add_child(ambience)
 	ambience.bus = &"World"
-	ambience.stream = Sound.CAVE if room <= 5 else (Sound.TIDE if room < 12 else Sound.BREATH)
-	ambience.volume_db = -19 if room < 12 else -34
+	ambience.stream = Soundscape.reef_bed(room)
+	ambience.volume_db = -14.0 if room <= 5 else -19.0
 	ambience.finished.connect(ambience.play)
 	ambience.play()
 	if not manual.is_empty():

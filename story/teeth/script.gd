@@ -326,14 +326,14 @@ func ending():
 
 func last_scene():
 	w.state["Дверь"] = true
-	w.Sound.play(w,preload("res://assets/audio/door_close_placeholder.wav"),-15)
+	w.Sound.play(w,preload("res://assets/audio/coast/latch.wav"),-15)
 	if w.state.ending == "A":
 		w.actor("Лили",Vector2(632,204))
 		w.Sound.play(w,w.Sound.LULLABY,-18)
 		await say("ДТы дома.")
 		await still("reflection","ЛОно не нас хочет съесть, пап. Только всех остальных.")
 	else:
-		w.Sound.play(w,preload("res://assets/audio/apartment_rain.wav"),-18)
+		w.Sound.play(w,preload("res://assets/audio/coast/rain.ogg"),-18)
 		await say("-Она не вернётся. Она держит другую дверь.|-Имя матери открыло её. Имя дочери держит взаперти. Их назвали задолго до рождения.|-Самое большое в море — семилетняя девочка в дверном проёме. Она держит дверь.|-А я остаюсь. Так меня и назвали. Тот, кто остался.|ЛДомой к папе.")
 	w.state.finished = true
 	await w.overlay.fade_to(1,1.1)

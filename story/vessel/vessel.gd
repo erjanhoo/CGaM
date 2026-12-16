@@ -112,6 +112,9 @@ func _ready() -> void:
 	threats.setup(self)
 	if not manual.is_empty():
 		Manual.place(player, manual)
+		# Older manual saves can place Joshua behind the new back wall.
+		if _back_wall() > 20.0 and feet.global_position.y < _back_wall() + 9:
+			player.position = Vector2(map.spawn) - feet.position * player.scale
 		threats.restore_progress(progress.get("threats", {}))
 		_restore_stage()
 		await overlay.fade_to(0.0, 0.50)
@@ -485,6 +488,12 @@ func _setup_hud() -> void:
 	hold_bar.hide()
 
 
+func _back_wall() -> float:
+	if Art.ROOMS.has(stage) and stage not in [Save.VESSEL_PIER, Save.VESSEL_STREET]:
+		return float(Art.ROOMS[stage][1])
+	return 20.0
+
+
 func _build() -> void:
 	grade = CanvasModulate.new()
 	grade.color = Color("#829391")
@@ -503,7 +512,8 @@ func _build() -> void:
 	art.flags = state
 	art.z_index = -1
 	add_child(art)
-	_solid(Rect2(-42, -42, size.x + 84, 62))
+	# Keep the feet below the painted back wall. Pier and street already have bounds.
+	_solid(Rect2(-42, -42, size.x + 84, _back_wall() + 42))
 	_solid(Rect2(-42, size.y - 20, size.x + 84, 62))
 	_solid(Rect2(-42, 0, 64, size.y))
 	_solid(Rect2(size.x - 22, 0, 64, size.y))
@@ -511,6 +521,14 @@ func _build() -> void:
 		_solid(block)
 	for pool: Vector3 in map.get("pools", []):
 		pool_lights.append(_light(Vector2(pool.x, pool.y), pool.z * 2.2, Color("#b7c4ad"), 0.6))
+	if stage == Save.VESSEL_CANNERY:
+		for place in [Vector2(541,193),Vector2(757,438),Vector2(923,194)]:
+			pool_lights.append(_light(place, 157, Color("ffd19a"), 0.46))
+	elif stage == Save.VESSEL_EBB:
+		for key in [&"ebb_car", &"ebb_ribs", &"ebb_pew", &"cave"]:
+			pool_lights.append(_light(spots[key], 217, Color("9dc7dc"), .48))
+	elif stage == Save.VESSEL_ASYLUM:
+		pool_lights.append(_light(Vector2(354,186),202,Color("ffda9c"),.55))
 	var speed: float = map.get("speed", 1.0)
 	player.walk_speed *= speed
 	player.run_speed *= speed

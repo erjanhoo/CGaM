@@ -1,6 +1,6 @@
 # Before the End
 
-**Before the End** is a 2D psychological horror detective game. You play Joshua, a former detective called back to investigate a disappearance. The current build displays **Безумие** on the main menu and includes Chapters I, II (**Сосуд**) and the playable finale III (**Зубы**). Chapter III uses provisional art and audio.
+**Before the End** is a 2D psychological horror detective game. You play Joshua, a former detective called back to investigate a disappearance. The current build displays **Безумие** on the main menu and includes Chapters I, II (**Сосуд**) and the playable finale III (**Зубы**). Chapters II and III feature illustrated sequences with animated lighting, water and weather. The [audio credits](assets/audio/coast/SOURCES.md) list the music and field recordings.
 
 ## Run on a Windows PC
 

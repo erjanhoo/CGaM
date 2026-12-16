@@ -1,4 +1,5 @@
 shader_type canvas_item;
+uniform bool gate_closed = false;
 uniform int room = 9;
 uniform float clock = 0.0;
 varying vec2 pos;
@@ -81,6 +82,20 @@ void fragment(){
 			c=vec3(.094,.154,.185)*(.5+wall.x+wall.z*.51);
 			if(wall.y<.08){c*=.48;}
 			if(rough>.67 && fine>.81 && p.y>88.){c=vec3(.19,.57,.52);}
+		}
+	}
+	// A narrow fast current across the threshold. Broken foam follows both lips.
+	if (room == 10 && gate_closed && abs(p.x - 811.) < 74. && p.y > 113. && p.y < 451.) {
+		vec2 drift = vec2(p.x, p.y - t * 73.);
+		float bank = abs(p.x - 811. + 6.*sin(p.y*.047) + (n-.5)*16.);
+		float eddy = noise(drift/vec2(9.,24.));
+		float margin = bank - (16. + 16.*rough + 7.*eddy);
+		float stream = noise(drift/vec2(5.,19.));
+		c *= .59 + .41*smoothstep(-1.,13.,margin);
+		if (margin < 0.) {
+			c = vec3(.056,.14,.21) + vec3(.095,.19,.23)*floor(eddy*5.)/5.;
+			if (stream>.64 || margin> -6.) c+=vec3(.12,.20,.23);
+			if ((margin> -8. && eddy+fine>1.) || stream>.82) c=vec3(.56,.76,.8);
 		}
 	}
 	c*=1.-.72*smoothstep(.73,1.42,length(a/vec2(592.,338.)));

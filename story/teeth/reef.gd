@@ -10,9 +10,8 @@ var basalt: ShaderMaterial
 var floor_art := Node2D.new()
 var obstacles := []
 const GUARDS := [Vector2(277,201),Vector2(743,209),Vector2(793,371),Vector2(288,390)]
-const CAST = preload("res://assets/teeth/cast.png")
+const Coast = preload("res://story/coast_art.gd")
 const SHORE = preload("res://assets/teeth/altar.png")
-const REGIONS = [Rect2(148,54,315,628),Rect2(640,16,355,666),Rect2(1196,39,324,643),Rect2(1790,167,188,516)]
 var surf: ShaderMaterial
 
 func column_base(i:int) -> Vector2:
@@ -75,7 +74,7 @@ func _ready():
 			surf.shader = preload("res://story/teeth/surf.gdshader")
 			shore.material = surf
 			floor_art.add_child(shore)
-	if w.room in [1,2,3,5,8,9,10]:
+	if w.room in [8,9,10]:
 		var surface := ColorRect.new()
 		basalt = ShaderMaterial.new()
 		basalt.shader = preload("res://story/teeth/basalt.gdshader")
@@ -96,8 +95,8 @@ var tide_time := 0.0
 
 func _process(dt):
 	t += dt
+	tide_time += dt * Presentation.motion
 	if basalt or surf:
-		tide_time += dt * get_node("/root/Presentation").motion
 		(surf if surf else basalt).set_shader_parameter("clock",floorf(tide_time*12)/12.0)
 	queue_redraw()
 	get_child(1).queue_redraw()
@@ -110,47 +109,22 @@ func ground():
 		return
 	var rand := RandomNumberGenerator.new()
 	rand.seed = r*732
-	if not basalt and not surf:
-		var inside := r in [4,6,7,12]
-		var dry := r in [4,12]
-		var base := Color("43363a") if dry else Color("293240") if inside else Color("27363d") if r<8 else Color("31313d")
-		f.draw_rect(Rect2(-2400,-1200,5840,2960),INK)
-		for y in 133:
-			var tide := Color("2d4956") if r>=8 else Color("16333e")
-			f.draw_rect(Rect2(0,4*y,1040,4),tide.lerp(INK,absf(70-y)/72.0))
-		for i in 1300:
-			f.draw_rect(Rect2(rand.randi_range(0,1030),rand.randi_range(0,540),rand.randi_range(3,38),2),Color("74aaaa17"))
-		for col in 47:
-			var x := 50+col*20
-			var top := 118+rand.randi_range(-6,6)*3 if not inside else 118
-			var bottom := 454+rand.randi_range(0,6)*4 if not inside else 462
-			if r == 8 and x in range(510,590):
-				top = 251
-				bottom = 294
-			f.draw_rect(Rect2(x,top-8,20,bottom-top+20),Color("779998"))
-			f.draw_rect(Rect2(x,top-4,20,bottom-top+27),INK)
-			f.draw_rect(Rect2(x,top,20,bottom-top),base)
-			if r<=5 or inside:
-				var h := rand.randi_range(32,108) if not inside else 86
-				f.draw_rect(Rect2(x,top-h,20,h),Color("141b24").lightened(rand.randf_range(0,0.08)))
-				f.draw_rect(Rect2(x,top-h,17,4),Color("4c6062"))
-				for k in 6:
-					f.draw_rect(Rect2(x+rand.randi_range(0,14),top-h+3,3,rand.randi_range(8,h)),Color("0a111b66"))
-		for i in 3400:
-			var p := Vector2(rand.randi_range(52,960),rand.randi_range(137,455))
-			if r == 8 and absf(p.x-550) < 42:
-				continue
-			f.draw_rect(Rect2(p,Vector2(rand.randi_range(2,24),rand.randi_range(1,4))),Color("83969922") if i%3 else Color("07121952"))
-		if inside:
-			for i in 12:
-				f.draw_line(Vector2(51,129+i*28),Vector2(989,129+i*28),Color("110e1c85"),2)
-				for j in 8:
-					var a := Vector2(81+j*114+i%2*48,129+i*28)
-					f.draw_line(a,a+Vector2(0,28),Color("110e1c85"),2)
-			for x in [161,441,811]:
-				f.draw_rect(Rect2(x,47,105,63),INK)
-				for n in 3:
-					f.draw_rect(Rect2(x+5+n*33,52,29,51),Color("415361") if r!=6 else Color("75483b"))
+	if r <= 5:
+		f.draw_rect(Rect2(-2200,-1200,5400,3200),Color("070c15"))
+		if r == 4:
+			Coast.ground(f,Coast.STUDY,Vector2(1040,540),119,Color(1.19,1.08,1.0))
+			Coast.item(f,Coast.BOOK,Rect2(427,279,158,123))
+		else:
+			var tones := [Color.WHITE, Color("d9efff"),Color("bae0ee"),Color("e5dbff"),Color.WHITE,Color("a9c5ca")]
+			Coast.ground(f,Coast.GROTTO,Vector2(1040,540),127,tones[r])
+			for i in 8:
+				var x := 32+posmod(149*i+61*r,941)
+				var width := 59+posmod(37*i+43*r,60)
+				var y := 147 if i%2==0 else 505
+				Coast.item(f,Coast.ROCKS,Rect2(x-width/2,y-width*.58,width,width*.58),Color("8299ad"))
+			if r == 1:
+				Coast.item(f,Coast.BOAT,Rect2(244,224,143,82))
+				Coast.item(f,Coast.NET,Rect2(235,267,48,35))
 	if r==8:
 		for i in 12:
 			f.draw_rect(Rect2(114+i*30,142,4,308),Color("10182785"))
@@ -182,20 +156,17 @@ func ground():
 func box(x,y,a,b,c):
 	draw_rect(Rect2(roundf(x),roundf(y),a,b),c)
 
-# Draw the facets once. Water and light are animated separately.
-func stamp(canvas:Node2D,id:int,at:Vector2,height:float,tint:=Color.WHITE):
-	var region:Rect2 = REGIONS[id]
-	var width := roundf(height*region.size.x/region.size.y)
-	var dst := Rect2((at-Vector2(width/2,height)).round(),Vector2(width,height))
-	canvas.draw_texture_rect_region(CAST,Rect2(at-Vector2(width/2,1),Vector2(width,-height*0.54)),region,Color("8097b431"))
-	canvas.draw_rect(Rect2(at-Vector2(width*0.43,3),Vector2(width*0.86,5)),Color("080d18a0"))
-	canvas.draw_texture_rect_region(CAST,dst,region,tint)
-
 func pillar(p:Vector2):
-	var height := 79+int(absf(p.x+p.y))%16
-	stamp(floor_art,3,p,height)
+	var variation := posmod(int(p.x*3+p.y),3)
+	var id: int = [Coast.STONE, Coast.VEIN, Coast.SPIRAL][variation]
+	var height := 81+variation*8
+	var width := roundi(height*.57)
+	var dst := Rect2(roundf(p.x-width*.5),p.y-height,width,height)
+	Coast.item(floor_art,id,Rect2(dst.position.x,p.y-3,width,-height*.36),Color("7b99bc40"),false)
+	Coast.item(floor_art,id,dst)
 	if w.room==10:
-		floor_art.draw_arc(p-Vector2(0,51),8,0,TAU,9,GOLD,2)
+		floor_art.draw_arc(p-Vector2(0,51),8,0,TAU,12,GOLD,2)
+
 
 func glow(p:Vector2,color:Color,radius:float):
 	for j in 9:
@@ -203,48 +174,56 @@ func glow(p:Vector2,color:Color,radius:float):
 
 func _draw():
 	var r = w.room
+	if r in [1,2,3,5]:
+		# Stagger drips between ledges. Use the presentation motion setting.
+		for i in 7:
+			var x := 67+posmod(i*247+89*r,906)
+			var span := 1.9+0.31*i
+			var phase := fposmod(tide_time+3.71*i,span)
+			var drop := Vector2(x,178+posmod(241*i+17*r,244))
+			if phase < .48:
+				var y := lerpf(84,drop.y,pow(phase/.48,2))
+				box(x,y,2,5,Color("a3d9e38a"))
+			elif phase < 1.08:
+				draw_set_transform(drop,0,Vector2(1,.34))
+				draw_arc(Vector2.ZERO,2+(phase-.48)*26,0,TAU,16,Color(TEAL,(1.08-phase)*.75),1.5)
+				draw_set_transform(Vector2.ZERO)
 	if r==1:
-		for i in 12:
-			box(252+i*3,249+i*5,128-i*6,6,Color("6f4939") if i%2 else Color("443533"))
-		box(266,253,100,21,INK)
-		for x in [278,310,342]:
-			box(x,250,8,27,Color("946d4d"))
 		if not w.state.has("Лодка"):
 			draw_line(Vector2(276,271),Vector2(353,247),GOLD,4)
 	if r==2:
 		for i in 5:
-			var x := 294+i*100
-			box(x,61,92,104,INK)
-			box(x+4,65,84,95,Color("455056"))
-			draw_circle(Vector2(x+43,92),15,GOLD)
+			var x := 294+i*98
+			Coast.item(self,Coast.TABLET+i,Rect2(x,71,94,94))
+			draw_circle(Vector2(x+47,63),7,GOLD)
 			if i:
-				draw_circle(Vector2(x+43+i*3-12,92),15,Color("455056"))
-			box(x+11,133+i*4,68,2,TEAL)
-			if i==4:
-				draw_polyline(PackedVector2Array([Vector2(x+34,61),Vector2(x+57,117),Vector2(x+26,165)]),INK,9)
+				draw_circle(Vector2(x+47+(i-5)*2,63),7,Color("14212b"))
 	if r==4:
-		box(230,106,190,76,Color("644337"))
-		for i in 8:
-			box(244,113+i*8,135+i%3*11,2,GOLD)
-		box(719,105,98,82,Color("815b41"))
-		for i in 4:
-			box(724+22*i,116+6*(i%3),19,33,Color("cab594"))
-		box(424,350,164,46,Color("52352b"))
-		box(483,345,44,31,GOLD)
-		box(503,345,3,31,INK)
+		Coast.item(self,Coast.BOARD,Rect2(255,52,140,126))
+		Coast.item(self,Coast.PHOTOS,Rect2(713,80,113,104))
+		glow(Vector2(456,308),GOLD,67+sin(tide_time*3)*3)
 	if r==7:
 		for y in [186,213]:
 			glow(Vector2(502,y),GOLD,90)
 	if r==5:
-		for i in 23:
-			var x := 470+sin(i*0.72)*22
-			box(x,133+14*i,54,16,INK)
-			box(x+5,133+14*i,38,2,TEAL)
+		for i in 24:
+			var x := 470+roundf(sin(i*.72)*22)
+			box(x-5,126+14*i,63,19,Color("111923"))
+			box(x+2,129+14*i,47,15,Color("060c15"))
+			box(x+2,131+14*i,18+i%4*4,2,Color("1e343e"))
+			if i%4==1:
+				Coast.item(self,Coast.ROCKS,Rect2(x-29,106+14*i,42,28))
 		for y in [267,281,295,309]:
-			box(425,y,149,11,Color("73503a"))
-	if r==10 and not w.state.has("gate"):
-		for i in 23:
-			box(795+sin(t*3+i)*4,130+i*14,32,15,Color("86c6dca5"))
+			box(425,y,149,12,Color("624331"))
+			box(425,y,149,2,Color("ac8056"))
+			for j in 8:
+				box(433+(j*41+y)%109,y+3+j%7,18,2,Color("34221c"))
+			for x in [434,561]:
+				box(x,y+4,4,4,INK)
+	if r==10:
+		basalt.set_shader_parameter("gate_closed", not w.state.has("gate"))
+		for y in [142,455]:
+			Coast.item(self,Coast.ROCKS,Rect2(764,y-38,95,53),Color("95b5d1"))
 	if r==11:
 		if w.story.available("Вода"):
 			var pool:Vector2 = w.points["Вода"]
@@ -253,6 +232,13 @@ func _draw():
 				draw_set_transform(pool,0,Vector2(1,0.36))
 				draw_arc(Vector2.ZERO,radius,0,TAU,22,Color(TEAL,(27-radius)/36),1.5)
 			draw_set_transform(Vector2.ZERO)
+		for i in 13:
+			var stone := column_base(i)
+			var phase := tide_time*.83+i*2.7
+			var shimmer := .15+.09*sin(phase)
+			for j in 3:
+				var wisp := 9+int(sin(phase+j)*5)
+				box(stone.x-wisp,stone.y+5+j*6,wisp*2,2,Color(TEAL,shimmer))
 		box(590,301,34,5,Color("06091099"))
 		box(363,221,34,5,Color("06091099"))
 		for p in GUARDS:
@@ -275,11 +261,11 @@ func _draw():
 			continue
 		if key.begins_with("Фонарь"):
 			glow(p-Vector2(0,69),RED,63)
-		if key in ["Перевязка","Патроны"]:
-			box(p.x-15,p.y-19,30,19,Color("846344"))
-			box(p.x-7,p.y-12,14,4,GOLD)
-			if key=="Перевязка":
-				box(p.x-2,p.y-17,4,14,GOLD)
+		if key=="Перевязка":
+			Coast.item(self,Coast.MEDKIT,Rect2(p-Vector2(19,32),Vector2(38,33)))
+		elif key=="Патроны":
+			Coast.item(self,Coast.CRATE,Rect2(p-Vector2(18,28),Vector2(36,30)))
+			box(p.x-7,p.y-17,14,4,GOLD)
 		if key=="Кольцо":
 			draw_arc(p,9,0,TAU,12,GOLD,3)
 		if key=="Печать" and w.sanity<=33:
@@ -328,7 +314,7 @@ func foreground(f:Node2D):
 		f.draw_arc(w.feet()-Vector2(0,29),63,c.aim.angle()-1,c.aim.angle()+1,12,GOLD,4)
 	if w.room in [7,8,9,10,11]:
 		for i in 220:
-			var y := fposmod(i*123.7+t*(480+i%61*6),540)
+			var y := fposmod(i*123.7+tide_time*(480+i%61*6),540)
 			var x := fposmod(i*249.2-y*0.34,1040)
 			f.draw_line(Vector2(x,y),Vector2(x-4,y+13),Color("a9cfe835"),1)
 	elif w.room==6:

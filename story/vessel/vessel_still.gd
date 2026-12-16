@@ -1,5 +1,6 @@
 extends Control
 
+const Film = preload("res://story/coast_film.gd")
 const CAB = preload("res://assets/replacements/car/sedan_cabin.png")
 const RAIN = preload("res://assets/replacements/car/sedan_windshield_rain.png")
 const WHALE = preload("res://assets/replacements/car/sedan_wooden_whale.png")
@@ -19,7 +20,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if subject in [&"road", &"car"]:
+	if subject in [&"road", &"car", &"cove", &"crib"]:
 		rain_time += delta * motion_scale
 		queue_redraw()
 
@@ -40,43 +41,8 @@ func _draw() -> void:
 
 
 func _road() -> void:
-	draw_rect(Rect2(0, 0, 384, 216), Color("#1c2431"))
-	for i in 16:
-		var cloud := Vector2(posmod(i * 67, 367) - 18, 16 + posmod(i * 41, 49))
-		draw_rect(Rect2(cloud, Vector2(40 + i % 5 * 10, 4 + i % 4)), Color("#343d4d72"))
-		draw_rect(Rect2(cloud + Vector2(19, 4), Vector2(31 + i % 5 * 5, 4)), Color("#343d4d55"))
-	draw_rect(Rect2(0, 78, 384, 138), Color("#162530"))
-	draw_rect(Rect2(0, 78, 384, 3), Color("#5e6e753a"))
-	_shape([Vector2(0, 131), Vector2(48, 103), Vector2(65, 116), Vector2(97, 107),
-		Vector2(139, 112), Vector2(183, 104), Vector2(230, 114), Vector2(325, 105),
-		Vector2(384, 106), Vector2(384, 216), Vector2(0, 216)], Color("#26252b"))
-	_shape([Vector2(20, 191), Vector2(71, 137), Vector2(134, 120), Vector2(154, 112),
-		Vector2(197, 120), Vector2(219, 110), Vector2(272, 111), Vector2(183, 164),
-		Vector2(134, 216), Vector2(0, 216)], Color("#33313a"))
-	_shape([Vector2(311, 216), Vector2(272, 177), Vector2(269, 157), Vector2(287, 128),
-		Vector2(332, 110), Vector2(384, 102), Vector2(384, 216)], Color("#191d26"))
-	_shape([Vector2(96, 216), Vector2(179, 142), Vector2(259, 109), Vector2(273, 106),
-		Vector2(243, 137), Vector2(236, 177), Vector2(265, 216)], Color("#424752"))
-	_shape([Vector2(111, 216), Vector2(184, 151), Vector2(267, 107), Vector2(233, 150),
-		Vector2(227, 172), Vector2(250, 216)], Color("#655f59"))
-	_shape([Vector2(132, 216), Vector2(180, 166), Vector2(246, 126), Vector2(220, 171),
-		Vector2(229, 216)], Color("#806f5d"))
-	draw_polyline(PackedVector2Array([Vector2(94, 215), Vector2(177, 142), Vector2(259, 110)]),
-		Color("#9a8265"), 1.0)
-	for i in 42:
-		var y := float(137 + posmod(i * 19, 74))
-		var side := 87.0 - (y - 134.0) * 0.50
-		var x := side + posmod(i * 61, 53)
-		draw_rect(Rect2(x, y, 3 + i % 6, 2), Color("#514b4b"))
-		draw_rect(Rect2(263 + posmod(i * 73, 110), y, 4 + i % 8, 2), Color("#373943"))
-		var sea := Vector2(posmod(i * 77, 318), 82 + posmod(i * 13, 21))
-		draw_rect(Rect2(sea, Vector2(4 + i % 6 * 3, 1)), Color("#536570"))
-	for i in 9:
-		var y := 149.0 + i * 7.0
-		draw_rect(Rect2(175 - i * 6, y, 9 + i, 1), Color("#a9987b70"))
+	draw_texture_rect_region(Film.CROSSING,Rect2(0,0,384,216),Film.frame(Film.CROSSING,0))
 	_draw_rain()
-	_shape([Vector2(0, 203), Vector2(81, 192), Vector2(201, 192), Vector2(384, 207),
-		Vector2(384, 216), Vector2(0, 216)], INK)
 
 
 func _draw_rain() -> void:
@@ -107,37 +73,16 @@ func _car() -> void:
 
 
 func _cove() -> void:
-	draw_rect(Rect2(0, 0, 384, 216), Color("#1c2633"))
-	draw_rect(Rect2(0, 105, 384, 111), Color("#2c3b42"))
-	_shape([Vector2(0, 99), Vector2(37, 94), Vector2(63, 76), Vector2(130, 81),
-		Vector2(167, 111), Vector2(223, 117), Vector2(326, 78), Vector2(384, 84),
-		Vector2(384, 139), Vector2(0, 139)], Color("#171b25"))
-	for i in 25:
-		var at := Vector2(posmod(i * 37 + 11, 355), 104 + posmod(i * 23 + 4, 94))
-		draw_rect(Rect2(at, Vector2(12 + i % 5 * 3, 2)), Color("#66767955"))
-	for i in 5:
-		draw_rect(Rect2(94 + i * 17, 98 + i * 2, 3, 3), Color("#c78a5d"))
-	_shape([Vector2(0, 192), Vector2(111, 184), Vector2(277, 200), Vector2(384, 187),
-		Vector2(384, 216), Vector2(0, 216)], Color("#1b1e25"))
+	draw_texture_rect_region(Film.CROSSING,Rect2(0,0,384,216),Film.frame(Film.CROSSING,1))
+	for i in 36:
+		var x := floorf(91+fposmod(i*77.26+4*sin(i+rain_time),286))
+		draw_rect(Rect2(x,152+i*7%48,3+i%6,1),Color(1,.8,.52,.12+.1*sin(i+rain_time*4)))
 
 
 func _crib() -> void:
-	draw_rect(Rect2(0, 0, 384, 216), Color("#28252d"))
-	var cover := PackedVector2Array([Vector2(30, 131), Vector2(93, 76), Vector2(253, 75),
-		Vector2(346, 145), Vector2(304, 216), Vector2(16, 216)])
-	draw_colored_polygon(cover, Color("#827970"))
-	draw_polyline(cover, Color("#40363a"), 7.0)
-	for index in 9:
-		draw_rect(Rect2(32 + index * 36, 149, 9, 67), Color("#534341"))
-		draw_rect(Rect2(33 + index * 36, 153, 2, 63), Color("#a78672"))
-	draw_rect(Rect2(28, 146, 308, 11), Color("#654e48"))
-	_shape([Vector2(130, 127), Vector2(210, 127), Vector2(196, 142), Vector2(140, 142)], Color("#714b3d"))
-	draw_line(Vector2(167, 93), Vector2(167, 129), Color("#9c7752"), 2.0)
-	_shape([Vector2(169, 94), Vector2(198, 121), Vector2(169, 121)], Color("#bca990"))
-	draw_line(Vector2(138, 130), Vector2(205, 130), Color("#a64e43"), 2.0)
-	_shape([Vector2(384, 16), Vector2(270, 36), Vector2(202, 66), Vector2(190, 85),
-		Vector2(198, 94), Vector2(222, 87), Vector2(254, 84), Vector2(326, 64), Vector2(384, 51)], Color("#866950"))
-	draw_polyline(PackedVector2Array([Vector2(268, 56), Vector2(224, 68), Vector2(200, 84)]), Color("#b49976"), 3.0)
+	draw_texture_rect_region(Film.CROSSING,Rect2(0,0,384,216),Film.frame(Film.CROSSING,2))
+	for i in 9:
+		draw_circle(Vector2(46,22),8+i*6,Color(1,.74,.3,.016+.006*sin(rain_time*6)))
 
 
 func _map() -> void:

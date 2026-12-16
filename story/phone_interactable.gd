@@ -60,7 +60,7 @@ func _draw() -> void:
 		draw_rect(Rect2(-4, -2, 8, 8), Color("#525150"))
 		draw_rect(Rect2(-18, 12, 36, 4), Color("#24262d"))
 
-	if ringing and (pulse < 0.30 or (pulse >= 0.43 and pulse < 0.73)):
+	if ringing and pulse < 2.02 and fmod(pulse, 0.43) < 0.30:
 		var progress := fmod(pulse, 0.43) / 0.30
 		var radius := (21.0 if painted_phone else 32.0) + progress * 12.0
 		var color := Color(0.88, 0.80, 0.65, 0.75 * (1.0 - progress))

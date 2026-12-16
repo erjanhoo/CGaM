@@ -164,6 +164,7 @@ func _resume_apartment(checkpoint: StringName) -> void:
 
 
 func _fade_into_apartment(seconds: float) -> void:
+	Soundscape.apartment_revealed()
 	var reveal := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	reveal.tween_property(blackout, "modulate:a", 0.0, seconds)
 	await reveal.finished
