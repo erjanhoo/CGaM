@@ -2,6 +2,10 @@ extends CharacterBody2D
 
 enum LanternState { LOWERED, RAISING, RAISED, LOWERING }
 
+# Two contacts per gait cycle. Keep the visible stride and the sounds together.
+const WALK_STEPS_PER_SECOND := 2.4
+const RUN_STEPS_PER_SECOND := 3.4
+
 @export var walk_speed: float = 145.0
 @export var run_speed: float = 235.0
 @export var acceleration: float = 950.0
@@ -110,7 +114,10 @@ func _update_animation() -> void:
 		sprite.speed_scale = 0.40 / transition_seconds
 	elif moving:
 		var target_speed := run_speed if sprinting else walk_speed
-		sprite.speed_scale = clampf(velocity.length() / target_speed, 0.65, 1.25)
+		var cadence := RUN_STEPS_PER_SECOND if sprinting else WALK_STEPS_PER_SECOND
+		var frames := sprite.sprite_frames
+		var cycle_time := frames.get_frame_count(animation) / frames.get_animation_speed(animation)
+		sprite.speed_scale = cycle_time * cadence * 0.5 * clampf(velocity.length() / target_speed, 0.65, 1.25)
 	else:
 		sprite.speed_scale = 1.0
 

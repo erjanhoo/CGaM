@@ -39,7 +39,7 @@ func _ready() -> void:
 	footsteps.bus = &"World"
 	footsteps.max_distance = 380.0
 	footsteps.attenuation = 1.35
-	footsteps.volume_db = -17.0
+	footsteps.volume_db = -26.0
 	add_child(footsteps)
 	alert.stream = DETECTION
 	alert.bus = &"SFX"

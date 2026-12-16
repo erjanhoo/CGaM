@@ -134,7 +134,7 @@ func use(id:String):
 			else:
 				s.spare += 6
 			s[id+str(w.room)] = true
-			w.Sound.play(w,w.Sound.FOOTSTEP,-22)
+			w.Sound.play(w,w.Sound.FOOTSTEP,-30)
 			return
 		"Лодка":
 			await say("-Пустая лодка Ордена. На камнях следы маленьких сапог. Между лужами — сухо.|-Под скамьёй багор. Заберу.|-ЛКМ или U — удар. Зажмите и отпустите для сильного удара. K — толчок. Пробел — перекат. H — перевязка.|-Свет больше их не держит. Только на миг ослепляет.")
@@ -181,7 +181,7 @@ func use(id:String):
 		"Обрыв":
 			await say("-Третьей площадки больше нет. Одна балка. Переждать толчок и идти.")
 			w.player.position = Vector2(615,245)
-			w.Sound.play(w,w.Sound.FOOTSTEP,-19)
+			w.Sound.play(w,w.Sound.FOOTSTEP,-27)
 		"Сайлас": await silas()
 		"Вода":
 			w.Sound.play(w,w.Sound.SLUICE,-14)

@@ -108,7 +108,7 @@ static func surface(scene: Node, foot: Vector2) -> StringName:
 	return &""
 
 
-# The odd/even recordings are different feet. Keep a separate history per foot.
+# Alternate two groups of takes, with a separate history per foot.
 var rng := RandomNumberGenerator.new()
 var previous := {}
 var left := false

@@ -417,7 +417,7 @@ func play_epilogue() -> void:
 	overlay.hint.hide()
 	meter.hide()
 	Sound.play(self, Sound.CAVE, -22.0)
-	Sound.play(self, Sound.FOOTSTEP, -20.0)
+	Sound.play(self, Sound.FOOTSTEP, -28.0)
 	var layer := CanvasLayer.new()
 	layer.layer = 8
 	add_child(layer)

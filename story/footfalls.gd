@@ -52,11 +52,13 @@ func _physics_process(delta: float) -> void:
 	# against a wall or switching direction cannot produce a flurry of hits.
 	var clip := String(sprite.animation)
 	var gait := clip.begins_with("walk_") or clip.begins_with("run_")
-	var landed := gait and sprite.frame != previous_frame and sprite.frame in [2, 6]
+	# Cue the scuff one frame before the heel plants on frames 2 and 6.
+	var landed := gait and sprite.frame != previous_frame and sprite.frame in [1, 5]
 	previous_frame = sprite.frame
 	var running: bool = player.sprinting
-	var stride := 47.0 if running else 39.0
-	if elapsed < (.16 if running else .20) or travelled < 7:
+	var cadence: float = player.RUN_STEPS_PER_SECOND if running else player.WALK_STEPS_PER_SECOND
+	var stride: float = (player.run_speed if running else player.walk_speed) / cadence
+	if elapsed < .75 / cadence or travelled < 7:
 		return
 	# Raising or lowering the lantern temporarily replaces the gait animation.
 	if not landed and travelled < stride * (1.35 if gait else 1.0):
@@ -70,7 +72,7 @@ func _physics_process(delta: float) -> void:
 	var boot := boots[0 if sounds.left else 1]
 	boot.stream = sample
 	var indoor := surface in [&"wood", &"tile", &"metal"]
-	boot.volume_db = (-24.0 if indoor else -22.0) + (2.0 if running else 0.0)
+	boot.volume_db = (-31.0 if indoor else -30.0) + (1.0 if running else 0.0)
 	boot.pitch_scale = sounds.rng.randf_range(.96, 1.015) + (.025 if running else 0.0)
 	boot.play()
 	if surface in [&"earth", &"sand", &"gravel"] or scene.scene_file_path.begins_with("res://story/street/"):
