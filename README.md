@@ -1,51 +1,51 @@
 # Before the End
 
-**Before the End** is a 2D psychological horror detective game. You play Joshua, a former detective called back to investigate a disappearance. The current build displays **Безумие** on the main menu and includes Chapters I, II (**Сосуд**) and the playable finale III (**Зубы**). Chapters II and III feature illustrated sequences with animated lighting, water and weather. The [audio credits](assets/audio/coast/SOURCES.md) list the music and field recordings.
+**Before the End** — двумерная детективная игра в жанре психологического хоррора. Игрок берёт на себя роль Джошуа, бывшего детектива, которого возвращают к расследованию пропавшего человека. В текущей сборке пункт главного меню отображается как **«Безумие»**, а доступны главы I, II (**«Сосуд»**) и проходная финальная глава III (**«Зубы»**). В главах II и III представлены иллюстрированные сцены с анимированным освещением, водой и погодными эффектами. Музыка и полевые записи перечислены в [списке аудиоисточников](assets/audio/coast/SOURCES.md).
 
-## Run on a Windows PC
+## Запуск на компьютере с Windows
 
-1. Open the repository on GitHub, click **Code → Download ZIP**, then right-click the downloaded ZIP in File Explorer and choose **Extract All**. [Project on GitHub](https://github.com/erjanhoo/CGaM)
-2. Download the **Standard** edition of **Godot 4.7.2** for Windows. Choose **x86_64** on an Intel or AMD 64-bit PC. Extract the Godot ZIP and launch the Godot executable to open the Project Manager. [Godot 4.7.2 downloads](https://godotengine.org/download/archive/4.7.2-stable/)
-3. In Godot’s Project Manager, click **Import**. Browse to the folder you extracted in step 1 and select **`project.godot`**. Confirm the import and wait for the editor to finish importing the assets.
-4. Press **F5** or click **Run Project** in the top-right toolbar. The game opens on the Russian main menu. **F6** runs whichever scene is open in the editor.
-5. Click **Новая игра** (*New Game*). The prologue begins after about two seconds of black screen. Once a checkpoint exists, **Продолжить** (*Continue*) becomes available.
+1. Откройте репозиторий на GitHub, нажмите **Code → Download ZIP**, затем вызовите в проводнике контекстное меню скачанного ZIP-файла и выберите **Извлечь все**. [Проект на GitHub](https://github.com/erjanhoo/CGaM)
+2. Скачайте стандартную редакцию **Godot 4.7.2** для Windows. Для 64-битного компьютера на процессоре Intel или AMD выберите вариант **x86_64**. Распакуйте ZIP-архив Godot и запустите исполняемый файл редактора, чтобы открыть менеджер проектов. [Сборки Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/)
+3. В менеджере проектов Godot нажмите **Import**. Перейдите в папку, распакованную на первом шаге, и выберите файл **`project.godot`**. Подтвердите импорт и дождитесь завершения обработки ресурсов редактором.
+4. Нажмите **F5** или кнопку **Запустить проект** в верхней панели редактора. Игра откроется с русским главным меню. Клавиша **F6** запускает сцену, которая сейчас открыта в редакторе.
+5. Нажмите **Новая игра** (*New Game*). Пролог начнётся примерно через две секунды чёрного экрана. После создания контрольной точки становится доступна кнопка **Продолжить** (*Continue*).
 
-Press **E** at the Chapter 1 credits or select **Глава II** from the main menu after finishing Chapter 1 to start **Сосуд**. Saves from the earlier hospital draft resume at the new Chapter 2 opening.
+Нажмите **E** на титрах главы I или выберите пункт **Глава II** в главном меню после прохождения главы I, чтобы начать **«Сосуд»**. Сохранения из ранней версии больничной сцены продолжаются с нового вступления ко второй главе.
 
-The repository contains the Godot source project and its assets. Running it from the editor requires only the standard Godot download.
+Репозиторий содержит исходный проект Godot и используемые ресурсы. Для запуска проекта в редакторе достаточно стандартной загрузки Godot.
 
-Select **Глава III · Зубы** on the Chapter II credits screen to enter the finale. A Chapter II completion save opens that screen through **Продолжить**. Chapter III saves progress automatically. The last choice is committed after a three-second hold.
+Выберите пункт **Глава III · Зубы** на экране титров главы II, чтобы начать финал. Сохранение после прохождения главы II открывает этот экран через пункт **Продолжить**. Прогресс в третьей главе сохраняется автоматически. Финальный выбор фиксируется после удержания в течение трёх секунд.
 
-### Controls
+### Управление
 
-| Key | Action |
+| Клавиша | Действие |
 | --- | --- |
-| **WASD** or **arrow keys** | Move |
-| **Shift** | Run |
-| **G** or **hold and release right mouse** | On the Chapter I trail and riverbank, throw a stone straight ahead or aim with the mouse. Hide behind trees or rocks to break sight. Running is quieter by the water. |
-| **E** | Interact, advance field dialogue, or confirm a field dialogue choice |
-| **Enter** or **Space** | Advance the phone conversation |
-| **Mouse wheel** or **Page Up / Page Down** | Reread visible dialogue history |
-| **F** | Toggle the lantern |
-| **J** | Open Joshua’s notebook and evidence board |
-| **Esc** | Pause or resume. Pause opens settings, lets you save during exploration, and can return to the main menu. |
-| **Hold Space for 3 seconds** | Skip the prologue |
-| **Hold Backspace** | Skip the current block of dialogue. The game waits at choices. |
+| **WASD** или **стрелки** | Перемещение |
+| **Shift** | Бег |
+| **G** или удержание правой кнопки мыши с последующим отпусканием | В тропе и на речном берегу первой главы бросить камень прямо вперёд или прицелиться мышью. Скрывайтесь за деревьями и камнями, чтобы прерывать поле зрения. На бег по берегу реки издаёт меньше шума. |
+| **E** | Взаимодействовать, продолжить полевой диалог или подтвердить выбор в диалоге |
+| **Enter** или **Пробел** | Продолжить телефонный разговор |
+| **Колёсико мыши**, **Page Up** или **Page Down** | Просмотреть видимую историю диалогов |
+| **F** | Включить или выключить фонарь |
+| **J** | Открыть блокнот Джошуа и доску улик |
+| **Esc** | Приостановить или возобновить игру. В паузе доступны настройки, сохранение во время исследования и возврат в главное меню. |
+| **Удерживать пробел 3 секунды** | Пропустить пролог |
+| **Удерживать Backspace** | Пропустить текущий блок диалога. Игра остановится на вариантах выбора. |
 
-### Chapter III
+### Глава III
 
-| Key | Action |
+| Клавиша | Действие |
 | --- | --- |
-| **U** or **left click** | Strike. Hold for 0.6 seconds, then release for a heavy attack |
-| **K** / **Space** | Shove / dodge |
-| **H** | Apply a dressing |
-| **L** or **hold right click and left click** | Fire after meeting Ernie |
-| **R** | Reload |
-| **G** | Inspect Helen’s drawing after meeting her |
-| **A** or **D** at the final prompt | Hold one side for 3 seconds. Release early to cancel |
+| **U** или **левая кнопка мыши** | Ударить. Удерживайте 0,6 секунды, затем отпустите для тяжёлой атаки |
+| **K** / **Пробел** | Толчок / уклонение |
+| **H** | Приложить повязку |
+| **L** или удержание правой кнопки мыши с последующим нажатием левой | Стрелять после встречи с Эрни |
+| **R** | Перезарядить |
+| **G** | Осмотреть рисунок Хелен после встречи с ней |
+| **A** или **D** на финальном экране выбора | Удерживать соответствующую сторону 3 секунды. Раннее отпускание отменит выбор |
 
-### If the game does not start
+### Если игра не запускается
 
-- **Godot cannot find the project.** Open the extracted project folder and select the `project.godot` file next to the `menu` and `story` folders.
-- **The prologue starts without the menu.** Stop the game and use **F5**. The project’s startup scene is `menu/MainMenu.tscn`.
-- **Godot reports a graphics driver error.** In the editor, use the renderer selector in the top-right corner to switch from **Forward+** to **Compatibility**. Accept the restart, then press **F5** again.
+- **Godot не находит проект.** Откройте распакованную папку проекта и выберите файл `project.godot`, расположенный рядом с папками `menu` и `story`.
+- **Пролог запускается без главного меню.** Остановите игру и нажмите **F5**. Стартовая сцена проекта — `menu/MainMenu.tscn`.
+- **Godot сообщает об ошибке графического драйвера.** В редакторе используйте переключатель рендерера в верхнем правом углу и смените режим с **Forward+** на **Compatibility**. Подтвердите перезапуск и снова нажмите **F5**.
